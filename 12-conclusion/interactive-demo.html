@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sygnum Bank: Engagement Strategy - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .bank-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .swiss-flag {
+            font-size: 2em;
+        }
+
+        .section-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .section-card {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-card:hover {
+            border-color: #1e3c72;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .section-card.active {
+            border-color: #28a745;
+            background: #f8fff9;
+            transform: scale(1.02);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .card-impact {
+            background: #e6f3ff;
+            color: #1e3c72;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .analysis-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .analysis-panel.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #1e3c72;
+        }
+
+        .analysis-icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+        }
+
+        .analysis-title {
+            font-size: 1.8em;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .challenge-section {
+            background: #fff8f0;
+            border-left: 5px solid #ff8c00;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .challenge-title {
+            font-weight: bold;
+            color: #cc7000;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .recommendations-section {
+            background: #f0fff4;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .rec-title {
+            font-weight: bold;
+            color: #1e7e34;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .rec-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .rec-item strong {
+            color: #28a745;
+        }
+
+        .impact-box {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .impact-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .impact-label {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .implementation-timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .phase-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 5px solid #1e3c72;
+        }
+
+        .phase-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .phase-items {
+            list-style: none;
+        }
+
+        .phase-items li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .phase-items li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .mockup-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .mockup-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .color-palette {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .color-sample {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .swiss-blue { background: #1e3c72; }
+        .banking-green { background: #2d5a27; }
+        .trust-gold { background: #b8860b; }
+        .avoid-orange { background: #ff6b35; opacity: 0.3; }
+
+        .cta-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .cta-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .cta-primary { background: #28a745; color: white; }
+        .cta-secondary { background: #1e3c72; color: white; }
+        .cta-avoid { background: #dc3545; color: white; opacity: 0.3; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .kpi-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .kpi-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .kpi-target {
+            background: #e6f3ff;
+            color: #1e3c72;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .section-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .color-palette {
+                flex-wrap: wrap;
+            }
+
+            .implementation-timeline {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sygnum Bank</h1>
+            <p class="subtitle">Engagement & Retention Strategy Analysis</p>
+            <div class="bank-logo">
+                <span class="swiss-flag">🇨🇭</span>
+                <span>Swiss Digital Asset Banking</span>
+                <span style="font-size: 1.5em;">₿</span>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em; color: #666;">
+            Click each section below to see specific recommendations for Sygnum Bank's engagement optimization
+        </p>
+
+        <div class="section-selector">
+            <div class="section-card" onclick="showAnalysis('colors')">
+                <div class="card-icon">🎨</div>
+                <div class="card-title">Color Psychology & Trust</div>
+                <div class="card-impact">+25% Conversions</div>
+            </div>
+
+            <div class="section-card" onclick="showAnalysis('hierarchy')">
+                <div class="card-icon">👁️</div>
+                <div class="card-title">Visual Hierarchy</div>
+                <div class="card-impact">+30% Feature Discovery</div>
+            </div>
+
+            <div class="section-card" onclick="showAnalysis('performance')">
+                <div class="card-icon">⚡</div>
+                <div class="card-title">Performance</div>
+                <div class="card-impact">+40% Trade Completion</div>
+            </div>
+
+            <div class="section-card" onclick="showAnalysis('onboarding')">
+                <div class="card-icon">🚀</div>
+                <div class="card-title">Onboarding</div>
+                <div class="card-impact">+60% Completion</div>
+            </div>
+
+            <div class="section-card" onclick="showAnalysis('segmentation')">
+                <div class="card-icon">👥</div>
+                <div class="card-title">User Segmentation</div>
+                <div class="card-impact">+35% Feature Adoption</div>
+            </div>
+
+            <div class="section-card" onclick="showAnalysis('implementation')">
+                <div class="card-icon">📋</div>
+                <div class="card-title">Implementation Plan</div>
+                <div class="card-impact">6-Month Roadmap</div>
+            </div>
+        </div>
+
+        <!-- Color Psychology Analysis -->
+        <div id="colors-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">🎨</div>
+                <div class="analysis-title">Color Psychology & Trust</div>
+            </div>
+
+            <div class="challenge-section">
+                <div class="challenge-title">🚨 Current Challenges</div>
+                <ul>
+                    <li>Trust deficit in crypto industry</li>
+                    <li>Need to maintain Swiss banking gravitas</li>
+                    <li>Security perception crucial for asset safety</li>
+                </ul>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Color Strategy for Swiss Crypto Banking</div>
+                
+                <div class="mockup-container">
+                    <div class="mockup-title">Recommended Color Palette</div>
+                    <div class="color-palette">
+                        <div class="color-sample swiss-blue">Swiss<br>Blue</div>
+                        <div class="color-sample banking-green">Banking<br>Green</div>
+                        <div class="color-sample trust-gold">Premium<br>Gold</div>
+                        <div class="color-sample avoid-orange">❌<br>Avoid</div>
+                    </div>
+                </div>
+
+                <div class="mockup-container">
+                    <div class="mockup-title">Strategic CTA Colors</div>
+                    <div class="cta-examples">
+                        <button class="cta-btn cta-primary">✅ Open Account</button>
+                        <button class="cta-btn cta-primary">✅ Secure Transfer</button>
+                        <button class="cta-btn cta-secondary">Learn More</button>
+                        <button class="cta-btn cta-avoid">❌ Never Red for Finance</button>
+                    </div>
+                </div>
+
+                <div class="rec-item">
+                    <strong>Primary Strategy:</strong> Deep blues convey trust and stability, essential for financial services. Green reinforces Swiss banking heritage and positive financial actions.
+                </div>
+
+                <div class="rec-item">
+                    <strong>Avoid:</strong> Crypto-typical orange/purple colors that signal "risky speculation" rather than institutional-grade banking.
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">15-25%</div>
+                <div class="impact-label">Expected increase in account opening conversions</div>
+            </div>
+        </div>
+
+        <!-- Visual Hierarchy Analysis -->
+        <div id="hierarchy-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">👁️</div>
+                <div class="analysis-title">Visual Hierarchy for Financial Data</div>
+            </div>
+
+            <div class="challenge-section">
+                <div class="challenge-title">🚨 Current Challenges</div>
+                <ul>
+                    <li>Complex financial data across multiple asset classes</li>
+                    <li>Regulatory disclosures competing with main content</li>
+                    <li>Desktop-heavy institutional users</li>
+                </ul>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Scanning Pattern Optimization</div>
+                
+                <div class="rec-item">
+                    <strong>F-Pattern for Dashboards:</strong>
+                    <br>• Top-left: Account balance and performance summary
+                    <br>• Second horizontal: Key actions (buy, sell, transfer)  
+                    <br>• Left sidebar: Navigation and portfolio breakdown
+                </div>
+
+                <div class="rec-item">
+                    <strong>Z-Pattern for Landing Pages:</strong>
+                    <br>• Logo/Swiss credentials → Value proposition → Trust indicators → Strong CTA
+                    <br>• Guide eye through "Swiss bank + crypto expertise" journey
+                </div>
+
+                <div class="rec-item">
+                    <strong>Mobile Hierarchy:</strong>
+                    <br>• Portfolio overview → Quick actions → Recent activity → Advanced tools
+                    <br>• Progressive disclosure keeps interface clean for younger crypto users
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">20-30%</div>
+                <div class="impact-label">Improvement in feature discovery and usage</div>
+            </div>
+        </div>
+
+        <!-- Performance Analysis -->
+        <div id="performance-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">⚡</div>
+                <div class="analysis-title">Performance for Real-Time Trading</div>
+            </div>
+
+            <div class="challenge-section">
+                <div class="challenge-title">🚨 Current Challenges</div>
+                <ul>
+                    <li>Real-time price feeds - latency affects trading decisions</li>
+                    <li>Security protocols can slow performance</li>
+                    <li>Global users accessing Swiss servers</li>
+                </ul>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Performance Benchmarks</div>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value">&lt;1s</div>
+                        <div class="kpi-label">Portfolio Balance Loading</div>
+                        <div class="kpi-target">Critical for Trust</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-value">&lt;500ms</div>
+                        <div class="kpi-label">Price Updates</div>
+                        <div class="kpi-target">Trading Confidence</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-value">&lt;3s</div>
+                        <div class="kpi-label">Reports & Statements</div>
+                        <div class="kpi-target">Acceptable Delay</div>
+                    </div>
+                </div>
+
+                <div class="rec-item">
+                    <strong>CDN for Global Reach:</strong> Reduce latency for international clients with edge servers in key financial centers (London, Singapore, New York).
+                </div>
+
+                <div class="rec-item">
+                    <strong>Progressive Loading:</strong> Show account balances first, detailed transaction history second. Never leave users staring at blank screens.
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">40%</div>
+                <div class="impact-label">Reduction in trade abandonment due to performance issues</div>
+            </div>
+        </div>
+
+        <!-- Onboarding Analysis -->
+        <div id="onboarding-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">🚀</div>
+                <div class="analysis-title">Regulatory-Compliant Onboarding</div>
+            </div>
+
+            <div class="challenge-section">
+                <div class="challenge-title">🚨 Current Challenges</div>
+                <ul>
+                    <li>Extensive KYC/AML verification requirements</li>
+                    <li>Complex security setup for institutional-grade accounts</li>
+                    <li>Multiple services (custody, trading, lending, private banking)</li>
+                </ul>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Progressive Onboarding Strategy</div>
+                
+                <div class="implementation-timeline">
+                    <div class="phase-card">
+                        <div class="phase-title">🔹 Basic Account (1-2 days)</div>
+                        <ul class="phase-items">
+                            <li>Simple crypto purchases</li>
+                            <li>Portfolio viewing</li>
+                            <li>Basic transfers</li>
+                            <li>Educational resources</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">🔸 Enhanced Features (1 week)</div>
+                        <ul class="phase-items">
+                            <li>Active trading capabilities</li>
+                            <li>Lending and staking</li>
+                            <li>Advanced charts</li>
+                            <li>API access</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">🔶 Premium Services (Ongoing)</div>
+                        <ul class="phase-items">
+                            <li>Private banking services</li>
+                            <li>Derivatives trading</li>
+                            <li>Institutional custody</li>
+                            <li>Wealth management</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="rec-item">
+                    <strong>Time-to-First-Value:</strong>
+                    <br>• Portfolio balance visible: &lt;30 seconds after login
+                    <br>• First crypto purchase: &lt;5 minutes with pre-funded account
+                    <br>• Trading capability: &lt;24 hours after verification
+                </div>
+
+                <div class="rec-item">
+                    <strong>Swiss Banking Confidence:</strong>
+                    <br>• Display FINMA license and regulatory badges prominently
+                    <br>• Show security measures (cold storage, insurance, audits)
+                    <br>• Assign dedicated relationship managers for high-value accounts
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">60%</div>
+                <div class="impact-label">Improvement in onboarding completion rates</div>
+            </div>
+        </div>
+
+        <!-- Segmentation Analysis -->
+        <div id="segmentation-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">👥</div>
+                <div class="analysis-title">User Segmentation Strategy</div>
+            </div>
+
+            <div class="challenge-section">
+                <div class="challenge-title">🚨 Current Challenges</div>
+                <ul>
+                    <li>Crypto natives vs traditional banking clients</li>
+                    <li>Generational divide in expectations and behavior</li>
+                    <li>Institutional vs retail user needs</li>
+                </ul>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Segmented User Experience</div>
+                
+                <div class="implementation-timeline">
+                    <div class="phase-card">
+                        <div class="phase-title">🔹 Crypto Natives (25-40)</div>
+                        <ul class="phase-items">
+                            <li>Dark mode interface</li>
+                            <li>Advanced trading charts</li>
+                            <li>Quick trade execution</li>
+                            <li>DeFi integration features</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">🔸 Traditional Investors (40+)</div>
+                        <ul class="phase-items">
+                            <li>Light, clean interface</li>
+                            <li>Simplified portfolio views</li>
+                            <li>Direct advisor contact</li>
+                            <li>Educational content library</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">🔶 Institutional Clients</div>
+                        <ul class="phase-items">
+                            <li>Detailed compliance reporting</li>
+                            <li>Multi-user access controls</li>
+                            <li>API and integration tools</li>
+                            <li>White-label solutions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="rec-item">
+                    <strong>Market Adaptation:</strong>
+                    <br>• Bull markets: Emphasize growth tools and investment opportunities
+                    <br>• Bear markets: Focus on security, stability, and wealth preservation
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">35%</div>
+                <div class="impact-label">Improvement in feature adoption across user segments</div>
+            </div>
+        </div>
+
+        <!-- Implementation Plan -->
+        <div id="implementation-analysis" class="analysis-panel">
+            <div class="analysis-header">
+                <div class="analysis-icon">📋</div>
+                <div class="analysis-title">Implementation Roadmap</div>
+            </div>
+
+            <div class="recommendations-section">
+                <div class="rec-title">✅ Phased Implementation Strategy</div>
+                
+                <div class="implementation-timeline">
+                    <div class="phase-card">
+                        <div class="phase-title">Phase 1: Quick Wins (1-2 weeks)</div>
+                        <ul class="phase-items">
+                            <li>Color psychology audit and CTA optimization</li>
+                            <li>Performance optimization for portfolio loading</li>
+                            <li>Mobile responsive critical fixes</li>
+                            <li>Trust indicator placement improvements</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">Phase 2: Core UX (1-2 months)</div>
+                        <ul class="phase-items">
+                            <li>Progressive onboarding flow redesign</li>
+                            <li>F/Z pattern visual hierarchy implementation</li>
+                            <li>Segmented user interface development</li>
+                            <li>Real-time performance monitoring setup</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card">
+                        <div class="phase-title">Phase 3: Advanced Features (3-6 months)</div>
+                        <ul class="phase-items">
+                            <li>AI-driven personalized wealth insights</li>
+                            <li>Regulatory compliance UX improvements</li>
+                            <li>Cross-platform consistency implementation</li>
+                            <li>Advanced analytics and reporting tools</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value">&gt;12%</div>
+                        <div class="kpi-label">Account Opening Rate</div>
+                        <div class="kpi-target">vs 8% industry avg</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-value">&gt;70%</div>
+                        <div class="kpi-label">30-Day Retention</div>
+                        <div class="kpi-target">vs 45% crypto avg</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-value">&gt;5min</div>
+                        <div class="kpi-label">Avg Session Duration</div>
+                        <div class="kpi-target">Deep engagement</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-value">&lt;2%</div>
+                        <div class="kpi-label">Support Tickets</div>
+                        <div class="kpi-target">Self-service success</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="impact-number">40-50%</div>
+                <div class="impact-label">Overall engagement improvement within 6 months</div>
+            </div>
+        </div>
+
+        <div style="background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 30px; border-radius: 15px; margin-top: 40px; text-align: center;">
+            <h2 style="margin-bottom: 15px;">🎯 Strategic Summary</h2>
+            <p style="font-size: 1.1em; line-height: 1.8; opacity: 0.95;">
+                Sygnum Bank's opportunity lies in balancing <strong>Swiss banking trust</strong> with <strong>crypto innovation</strong>. 
+                By applying these engagement principles—trust-building through design, performance optimization, and thoughtful onboarding—they can 
+                differentiate themselves while maintaining the gravitas expected of a Swiss financial institution.
+            </p>
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
+                <strong style="font-size: 1.2em;">Expected Results: 25-35% increase in customer lifetime value within 6 months</strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showAnalysis(section) {
+            // Remove active class from all cards
+            document.querySelectorAll('.section-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Hide all analysis panels
+            document.querySelectorAll('.analysis-panel').forEach(panel => {
+                panel.classList.remove('show');
+            });
+            
+            // Show selected analysis
+            const targetPanel = document.getElementById(section + '-analysis');
+            if (targetPanel) {
+                targetPanel.classList.add('show');
+            }
+            
+            // Mark clicked card as active
+            event.target.closest('.section-card').classList.add('active');
+            
+            // Scroll to analysis panel
+            setTimeout(() => {
+                targetPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // Auto-select first section on page load for demo
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstCard = document.querySelector('.section-card');
+            if (firstCard) {
+                firstCard.click();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout & Spacing Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: #2d3748;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-content {
+            padding: 2rem;
+        }
+        
+        /* Density Comparison */
+        .density-controls {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .density-slider {
+            width: 300px;
+            margin: 1rem;
+        }
+        
+        .density-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4299e1;
+            margin: 1rem 0;
+        }
+        
+        .layout-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .layout-demo {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .layout-header {
+            background: #4a5568;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .layout-content {
+            padding: var(--content-padding, 2rem);
+            background: #ffffff;
+            min-height: 400px;
+        }
+        
+        .demo-card {
+            background: #f8f9fa;
+            padding: var(--card-padding, 1rem);
+            margin: var(--card-margin, 1rem) 0;
+            border-radius: var(--card-radius, 8px);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .demo-card h4 {
+            margin-bottom: var(--title-margin, 0.5rem);
+            font-size: var(--title-size, 1.1rem);
+            color: #2d3748;
+        }
+        
+        .demo-card p {
+            font-size: var(--text-size, 0.9rem);
+            color: #4a5568;
+            line-height: var(--line-height, 1.5);
+        }
+        
+        .demo-button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: var(--button-padding, 0.8rem 1.5rem);
+            border-radius: var(--button-radius, 6px);
+            cursor: pointer;
+            margin: var(--button-margin, 0.5rem) 0;
+            font-size: var(--button-text, 1rem);
+            transition: all 0.2s ease;
+        }
+        
+        .demo-button:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+        
+        /* Mobile Responsive Demo */
+        .responsive-demo {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 2rem 0;
+            background: white;
+        }
+        
+        .device-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+        }
+        
+        .device-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .device-btn:hover,
+        .device-btn.active {
+            border-color: #4299e1;
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+        
+        .device-viewport {
+            margin: 2rem auto;
+            background: #2d3748;
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+        
+        .device-screen {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+        
+        /* Device sizes */
+        .viewport-mobile {
+            width: 375px;
+            height: 600px;
+        }
+        
+        .viewport-tablet {
+            width: 768px;
+            height: 500px;
+        }
+        
+        .viewport-desktop {
+            width: 100%;
+            height: 600px;
+            max-width: 1200px;
+        }
+        
+        .responsive-content {
+            padding: 2rem;
+            display: grid;
+            gap: 1rem;
+            transition: all 0.5s ease;
+        }
+        
+        /* Grid layouts for different devices */
+        .content-mobile {
+            grid-template-columns: 1fr;
+        }
+        
+        .content-tablet {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .content-desktop {
+            grid-template-columns: 1fr 2fr 1fr;
+        }
+        
+        .content-item {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e0);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .content-item:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+        }
+        
+        /* White Space Experiment */
+        .whitespace-experiment {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .whitespace-demo {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .demo-cramped {
+            padding: 0.5rem;
+        }
+        
+        .demo-cramped .whitespace-item {
+            margin: 0.2rem 0;
+            padding: 0.3rem;
+            background: #f1f5f9;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .demo-spacious {
+            padding: 3rem;
+        }
+        
+        .demo-spacious .whitespace-item {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        /* Touch Target Demo */
+        .touch-demo {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        
+        .touch-targets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .touch-example {
+            text-align: center;
+        }
+        
+        .touch-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .touch-button-small {
+            width: 30px;
+            height: 30px;
+            background: #e53e3e;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .touch-button-large {
+            width: 60px;
+            height: 60px;
+            background: #38a169;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .touch-feedback {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: #2d3748;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Information Hierarchy Demo */
+        .hierarchy-demo {
+            margin: 2rem 0;
+        }
+        
+        .hierarchy-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .hierarchy-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hierarchy-btn:hover,
+        .hierarchy-btn.active {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+        
+        .hierarchy-content {
+            padding: 2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            margin: 2rem 0;
+            transition: all 0.5s ease;
+        }
+        
+        /* Hierarchy levels */
+        .hierarchy-poor h1 { font-size: 1.2rem; color: #666; }
+        .hierarchy-poor h2 { font-size: 1.1rem; color: #666; }
+        .hierarchy-poor h3 { font-size: 1rem; color: #666; }
+        .hierarchy-poor p { font-size: 1rem; color: #666; }
+        
+        .hierarchy-good h1 { font-size: 2.5rem; color: #1a202c; margin-bottom: 1rem; }
+        .hierarchy-good h2 { font-size: 1.8rem; color: #2d3748; margin: 1.5rem 0 0.8rem; }
+        .hierarchy-good h3 { font-size: 1.3rem; color: #4a5568; margin: 1rem 0 0.5rem; }
+        .hierarchy-good p { font-size: 1rem; color: #718096; margin: 0.8rem 0; line-height: 1.6; }
+        
+        .stats-display {
+            background: #2d3748;
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #68d391;
+        }
+        
+        @media (max-width: 768px) {
+            .layout-comparison,
+            .whitespace-experiment {
+                grid-template-columns: 1fr;
+            }
+            
+            .device-viewport {
+                margin: 1rem auto;
+                padding: 10px;
+            }
+            
+            .viewport-mobile {
+                width: 300px;
+                height: 500px;
+            }
+            
+            .viewport-tablet {
+                width: 600px;
+                height: 400px;
+            }
+            
+            .touch-targets {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Layout & Spacing Interactive Demo</h1>
+        <p>Experiment with information density, white space, and responsive design</p>
+    </div>
+    
+    <div class="container">
+        <!-- Information Density Experiment -->
+        <div class="demo-section">
+            <div class="section-title">📊 Information Density Experiment</div>
+            <div class="section-content">
+                <div class="density-controls">
+                    <p>Adjust the density to see how cramped vs spacious layouts affect readability:</p>
+                    <input type="range" class="density-slider" id="densitySlider" min="1" max="5" value="3" step="1">
+                    <div class="density-display">Density Level: <span id="densityLevel">3</span>/5</div>
+                </div>
+                
+                <div class="layout-comparison">
+                    <div class="layout-demo">
+                        <div class="layout-header">Current Layout</div>
+                        <div class="layout-content" id="dynamicLayout">
+                            <div class="demo-card">
+                                <h4>Featured Article</h4>
+                                <p>This is a sample article with adjustable spacing and density. Notice how the readability changes as we adjust the information density.</p>
+                                <button class="demo-button">Read More</button>
+                            </div>
+                            <div class="demo-card">
+                                <h4>Related Content</h4>
+                                <p>Another piece of content to demonstrate layout density. Too cramped makes it hard to focus, too spacious wastes screen real estate.</p>
+                                <button class="demo-button">Explore</button>
+                            </div>
+                            <div class="demo-card">
+                                <h4>User Comments</h4>
+                                <p>Comments section showing how spacing affects perceived importance and readability. The right balance is crucial for engagement.</p>
+                                <button class="demo-button">View All</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="layout-demo">
+                        <div class="layout-header">Reading Comfort Level</div>
+                        <div class="layout-content" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                            <div style="font-size: 4rem; margin-bottom: 1rem;" id="comfortEmoji">😐</div>
+                            <div style="font-size: 1.5rem; font-weight: bold;" id="comfortText">Neutral</div>
+                            <div style="margin-top: 1rem; text-align: center;" id="comfortDescription">Moderate spacing - neither cramped nor excessive</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile-First Responsive Demo -->
+        <div class="demo-section">
+            <div class="section-title">📱 Mobile-First Responsive Design</div>
+            <div class="section-content">
+                <p>See how the same content adapts to different screen sizes. Notice how touch targets and spacing change:</p>
+                
+                <div class="device-selector">
+                    <button class="device-btn active" data-device="mobile">📱 Mobile (375px)</button>
+                    <button class="device-btn" data-device="tablet">📱 Tablet (768px)</button>
+                    <button class="device-btn" data-device="desktop">💻 Desktop (1200px)</button>
+                </div>
+                
+                <div class="responsive-demo">
+                    <div class="device-viewport viewport-mobile" id="deviceViewport">
+                        <div class="device-screen">
+                            <div class="responsive-content content-mobile" id="responsiveContent">
+                                <div class="content-item">
+                                    <h4>Navigation</h4>
+                                    <p>Hamburger menu</p>
+                                </div>
+                                <div class="content-item">
+                                    <h4>Hero Section</h4>
+                                    <p>Main content area</p>
+                                </div>
+                                <div class="content-item">
+                                    <h4>Features</h4>
+                                    <p>Stacked vertically</p>
+                                </div>
+                                <div class="content-item">
+                                    <h4>Contact</h4>
+                                    <p>Touch-optimized</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- White Space Comparison -->
+        <div class="demo-section">
+            <div class="section-title">⬜ White Space Impact</div>
+            <div class="section-content">
+                <p>Compare cramped vs spacious layouts and feel the difference in visual breathing room:</p>
+                
+                <div class="whitespace-experiment">
+                    <div class="whitespace-demo">
+                        <div class="layout-header">❌ Cramped Layout</div>
+                        <div class="demo-cramped">
+                            <div class="whitespace-item">Urgent Sale! 50% off everything! Limited time only! Act now!</div>
+                            <div class="whitespace-item">New arrivals: shoes, bags, clothes, accessories, home decor, electronics</div>
+                            <div class="whitespace-item">Customer reviews: 5 stars, best prices, fast shipping, great quality</div>
+                            <div class="whitespace-item">Social media: Follow us on Facebook, Twitter, Instagram, TikTok, YouTube</div>
+                            <div class="whitespace-item">Newsletter signup: Get exclusive deals and updates daily in your inbox</div>
+                            <div class="whitespace-item">Contact: Call now! 1-800-SHOP-NOW or email support@store.com</div>
+                            <div class="whitespace-item">Shipping info: Free shipping over $50, same-day delivery available</div>
+                            <div class="whitespace-item">Return policy: 30-day returns, no questions asked, full refund</div>
+                        </div>
+                    </div>
+                    
+                    <div class="whitespace-demo">
+                        <div class="layout-header">✅ Spacious Layout</div>
+                        <div class="demo-spacious">
+                            <div class="whitespace-item">
+                                <h4>Special Offer</h4>
+                                <p>50% off selected items this weekend</p>
+                            </div>
+                            <div class="whitespace-item">
+                                <h4>New Collection</h4>
+                                <p>Discover our latest fashion arrivals</p>
+                            </div>
+                            <div class="whitespace-item">
+                                <h4>Customer Favorite</h4>
+                                <p>★★★★★ Rated products you'll love</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Touch Target Experiment -->
+        <div class="demo-section">
+            <div class="section-title">👆 Touch Target Size Test</div>
+            <div class="section-content">
+                <div class="touch-demo">
+                    <p>Try clicking the buttons below on your mobile device (or simulate with your mouse). Notice the difference in usability:</p>
+                    
+                    <div class="touch-targets">
+                        <div class="touch-example">
+                            <h4>❌ Too Small (30px)</h4>
+                            <p>Difficult to tap accurately</p>
+                            <div class="touch-buttons">
+                                <button class="touch-button-small" onclick="recordTouch('small', 1)">1</button>
+                                <button class="touch-button-small" onclick="recordTouch('small', 2)">2</button>
+                                <button class="touch-button-small" onclick="recordTouch('small', 3)">3</button>
+                            </div>
+                        </div>
+                        
+                        <div class="touch-example">
+                            <h4>✅ Optimal Size (60px)</h4>
+                            <p>Easy to tap, thumb-friendly</p>
+                            <div class="touch-buttons">
+                                <button class="touch-button-large" onclick="recordTouch('large', 1)">1</button>
+                                <button class="touch-button-large" onclick="recordTouch('large', 2)">2</button>
+                                <button class="touch-button-large" onclick="recordTouch('large', 3)">3</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="touch-feedback" id="touchFeedback">
+                        Try clicking the buttons above to see the difference in usability
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Information Hierarchy Demo -->
+        <div class="demo-section">
+            <div class="section-title">📋 Information Hierarchy</div>
+            <div class="section-content">
+                <div class="hierarchy-demo">
+                    <p>Switch between poor and good hierarchy to see how typography and spacing guide attention:</p>
+                    
+                    <div class="hierarchy-controls">
+                        <button class="hierarchy-btn active" data-hierarchy="poor">❌ Poor Hierarchy</button>
+                        <button class="hierarchy-btn" data-hierarchy="good">✅ Good Hierarchy</button>
+                    </div>
+                    
+                    <div class="hierarchy-content hierarchy-poor" id="hierarchyContent">
+                        <h1>Welcome to Our Platform</h1>
+                        <h2>Getting Started Guide</h2>
+                        <p>This comprehensive guide will help you understand all the features available in our platform and how to make the most of your experience with us.</p>
+                        <h3>Account Setup</h3>
+                        <p>Setting up your account is quick and easy. Just follow these simple steps to get started with your new account and begin exploring all the features.</p>
+                        <h3>Navigation Basics</h3>
+                        <p>Learn how to navigate through the interface efficiently. Our intuitive design makes it easy to find what you're looking for and complete tasks quickly.</p>
+                        <h2>Advanced Features</h2>
+                        <p>Once you're comfortable with the basics, explore our advanced features that can help you achieve more with less effort and save valuable time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Display -->
+        <div class="stats-display">
+            <h3>📊 Layout & Spacing Impact Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">61.35%</div>
+                    <div>Web traffic from mobile devices</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">75%</div>
+                    <div>More likely to return to mobile-friendly sites</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">60%</div>
+                    <div>Bounce rate for non-responsive sites</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">25%</div>
+                    <div>Better task completion with good spacing</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">20%</div>
+                    <div>Increase in comprehension with white space</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">44px</div>
+                    <div>Minimum touch target size recommended</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let touchAttempts = {small: 0, large: 0};
+        let touchSuccesses = {small: 0, large: 0};
+        
+        // Density Slider
+        const densitySlider = document.getElementById('densitySlider');
+        const densityLevel = document.getElementById('densityLevel');
+        const dynamicLayout = document.getElementById('dynamicLayout');
+        const comfortEmoji = document.getElementById('comfortEmoji');
+        const comfortText = document.getElementById('comfortText');
+        const comfortDescription = document.getElementById('comfortDescription');
+        
+        const densitySettings = {
+            1: {
+                padding: '0.5rem',
+                cardPadding: '0.3rem',
+                cardMargin: '0.2rem',
+                cardRadius: '4px',
+                titleMargin: '0.2rem',
+                titleSize: '0.9rem',
+                textSize: '0.8rem',
+                lineHeight: '1.2',
+                buttonPadding: '0.4rem 0.8rem',
+                buttonRadius: '3px',
+                buttonMargin: '0.2rem',
+                buttonText: '0.8rem',
+                emoji: '😵',
+                comfort: 'Very Cramped',
+                description: 'Too dense - overwhelming and hard to focus'
+            },
+            2: {
+                padding: '1rem',
+                cardPadding: '0.6rem',
+                cardMargin: '0.5rem',
+                cardRadius: '6px',
+                titleMargin: '0.3rem',
+                titleSize: '1rem',
+                textSize: '0.85rem',
+                lineHeight: '1.3',
+                buttonPadding: '0.6rem 1rem',
+                buttonRadius: '4px',
+                buttonMargin: '0.3rem',
+                buttonText: '0.9rem',
+                emoji: '😕',
+                comfort: 'Cramped',
+                description: 'Dense layout - difficult to scan quickly'
+            },
+            3: {
+                padding: '2rem',
+                cardPadding: '1rem',
+                cardMargin: '1rem',
+                cardRadius: '8px',
+                titleMargin: '0.5rem',
+                titleSize: '1.1rem',
+                textSize: '0.9rem',
+                lineHeight: '1.5',
+                buttonPadding: '0.8rem 1.5rem',
+                buttonRadius: '6px',
+                buttonMargin: '0.5rem',
+                buttonText: '1rem',
+                emoji: '😐',
+                comfort: 'Neutral',
+                description: 'Balanced spacing - good for most content'
+            },
+            4: {
+                padding: '3rem',
+                cardPadding: '1.5rem',
+                cardMargin: '1.5rem',
+                cardRadius: '12px',
+                titleMargin: '0.8rem',
+                titleSize: '1.2rem',
+                textSize: '1rem',
+                lineHeight: '1.6',
+                buttonPadding: '1rem 2rem',
+                buttonRadius: '8px',
+                buttonMargin: '0.8rem',
+                buttonText: '1rem',
+                emoji: '😊',
+                comfort: 'Spacious',
+                description: 'Generous spacing - easy to read and scan'
+            },
+            5: {
+                padding: '4rem',
+                cardPadding: '2rem',
+                cardMargin: '2rem',
+                cardRadius: '16px',
+                titleMargin: '1rem',
+                titleSize: '1.3rem',
+                textSize: '1.1rem',
+                lineHeight: '1.8',
+                buttonPadding: '1.2rem 2.5rem',
+                buttonRadius: '10px',
+                buttonMargin: '1rem',
+                buttonText: '1.1rem',
+                emoji: '🤔',
+                comfort: 'Very Spacious',
+                description: 'Maximum spacing - may waste screen space'
+            }
+        };
+        
+        function updateDensity(level) {
+            const settings = densitySettings[level];
+            
+            dynamicLayout.style.setProperty('--content-padding', settings.padding);
+            dynamicLayout.style.setProperty('--card-padding', settings.cardPadding);
+            dynamicLayout.style.setProperty('--card-margin', settings.cardMargin);
+            dynamicLayout.style.setProperty('--card-radius', settings.cardRadius);
+            dynamicLayout.style.setProperty('--title-margin', settings.titleMargin);
+            dynamicLayout.style.setProperty('--title-size', settings.titleSize);
+            dynamicLayout.style.setProperty('--text-size', settings.textSize);
+            dynamicLayout.style.setProperty('--line-height', settings.lineHeight);
+            dynamicLayout.style.setProperty('--button-padding', settings.buttonPadding);
+            dynamicLayout.style.setProperty('--button-radius', settings.buttonRadius);
+            dynamicLayout.style.setProperty('--button-margin', settings.buttonMargin);
+            dynamicLayout.style.setProperty('--button-text', settings.buttonText);
+            
+            comfortEmoji.textContent = settings.emoji;
+            comfortText.textContent = settings.comfort;
+            comfortDescription.textContent = settings.description;
+            densityLevel.textContent = level;
+        }
+        
+        densitySlider.addEventListener('input', function() {
+            updateDensity(this.value);
+        });
+        
+        // Responsive Demo
+        const deviceButtons = document.querySelectorAll('.device-btn');
+        const deviceViewport = document.getElementById('deviceViewport');
+        const responsiveContent = document.getElementById('responsiveContent');
+        
+        deviceButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                deviceButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const device = this.dataset.device;
+                
+                // Update viewport class
+                deviceViewport.className = `device-viewport viewport-${device}`;
+                
+                // Update content class
+                responsiveContent.className = `responsive-content content-${device}`;
+            });
+        });
+        
+        // Touch Target Test
+        function recordTouch(size, button) {
+            touchAttempts[size]++;
+            touchSuccesses[size]++;
+            
+            const feedback = document.getElementById('touchFeedback');
+            const smallAccuracy = touchAttempts.small > 0 ? (touchSuccesses.small / touchAttempts.small * 100).toFixed(0) : 0;
+            const largeAccuracy = touchAttempts.large > 0 ? (touchSuccesses.large / touchAttempts.large * 100).toFixed(0) : 0;
+            
+            if (size === 'small') {
+                feedback.innerHTML = `
+                    <strong>Small Button Clicked!</strong><br>
+                    Small buttons (30px): ${smallAccuracy}% accuracy (${touchSuccesses.small}/${touchAttempts.small})<br>
+                    Large buttons (60px): ${largeAccuracy}% accuracy (${touchSuccesses.large}/${touchAttempts.large})
+                `;
+                feedback.style.background = '#fed7d7';
+            } else {
+                feedback.innerHTML = `
+                    <strong>Large Button Clicked!</strong><br>
+                    Small buttons (30px): ${smallAccuracy}% accuracy (${touchSuccesses.small}/${touchAttempts.small})<br>
+                    Large buttons (60px): ${largeAccuracy}% accuracy (${touchSuccesses.large}/${touchAttempts.large})
+                `;
+                feedback.style.background = '#c6f6d5';
+            }
+            
+            // Simulate occasional miss-click for small buttons
+            if (size === 'small' && Math.random() < 0.3) {
+                touchSuccesses.small--;
+                feedback.innerHTML += '<br><small>😤 Oops! That was hard to tap accurately!</small>';
+            }
+        }
+        
+        // Information Hierarchy
+        const hierarchyButtons = document.querySelectorAll('.hierarchy-btn');
+        const hierarchyContent = document.getElementById('hierarchyContent');
+        
+        hierarchyButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                hierarchyButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const hierarchy = this.dataset.hierarchy;
+                hierarchyContent.className = `hierarchy-content hierarchy-${hierarchy}`;
+            });
+        });
+        
+        // Initialize
+        updateDensity(3);
+    </script>
+</body>
+</html>

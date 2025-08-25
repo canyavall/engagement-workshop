@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trend Analysis & Volatility - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        /* Seasonal Patterns Section */
+        .seasonal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .season-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .season-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .season-card.active {
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .season-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .season-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Viral Content Section */
+        .app-lifecycle {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .app-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .app-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: white;
+        }
+
+        .spotify-icon { background: #1db954; }
+        .tiktok-icon { background: #000000; }
+        .whatsapp-icon { background: #25d366; }
+
+        .app-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .lifecycle-phase {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 4px solid #ddd;
+            background: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .lifecycle-phase.growth { border-left-color: #28a745; }
+        .lifecycle-phase.peak { border-left-color: #ffc107; }
+        .lifecycle-phase.decline { border-left-color: #dc3545; }
+
+        .phase-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        /* Simplified Adoption Section */
+        .adoption-simplified {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .adoption-group {
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .adoption-group:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .adoption-group.selected {
+            border-color: #48bb78;
+            background: #f0fff4;
+            transform: scale(1.02);
+        }
+
+        .group-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .group-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .group-percentage {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .group-description {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .strategy-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .strategy-panel.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        /* Trend Classification Section */
+        .trend-classification {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .trend-type {
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sustainable-trends {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-left: 5px solid #28a745;
+        }
+
+        .hype-trends {
+            background: linear-gradient(135deg, #f8d7da, #f1aeb5);
+            border-left: 5px solid #dc3545;
+        }
+
+        .trend-type h3 {
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .trend-indicators {
+            list-style: none;
+        }
+
+        .trend-indicators li {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .trend-indicators li::before {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .sustainable-trends .trend-indicators li::before { content: "✅"; }
+        .hype-trends .trend-indicators li::before { content: "⚠️"; }
+
+        /* Interactive Exercise */
+        .trend-exercise {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .trend-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .trend-card {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .trend-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        .trend-card.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: scale(1.02);
+        }
+
+        .trend-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .classification-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .classify-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .sustainable-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .hype-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .classify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .results-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .results-panel.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .seasonal-grid,
+            .app-lifecycle,
+            .trend-classification,
+            .trend-examples {
+                grid-template-columns: 1fr;
+            }
+
+            .adoption-curve {
+                height: 200px;
+            }
+
+            .curve-segment {
+                font-size: 0.8em;
+                padding: 10px 5px;
+            }
+
+            .classification-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .educational-alert {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .alert-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-title::before {
+            content: "💡";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Trend Analysis & Volatility</h1>
+        <p class="subtitle">Interactive demonstration of market trends, adoption patterns, and sustainability indicators</p>
+
+        <!-- Seasonal Engagement Patterns -->
+        <div class="section">
+            <h2>Seasonal Engagement Patterns</h2>
+            <div class="seasonal-grid">
+                <div class="season-card" onclick="selectSeason(this, 'holiday')">
+                    <div class="season-title">🎄 Holiday Season (Nov-Dec)</div>
+                    <div class="season-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">300%</span>
+                            <div class="stat-label">Traffic Increase</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">70%</span>
+                            <div class="stat-label">Mobile Usage Boost</div>
+                        </div>
+                    </div>
+                    <p><strong>Challenge:</strong> Site performance under massive load</p>
+                    <p><strong>Opportunity:</strong> "Limited time" messaging extremely effective</p>
+                </div>
+
+                <div class="season-card" onclick="selectSeason(this, 'backtoschool')">
+                    <div class="season-title">🎒 Back-to-School (Aug-Sep)</div>
+                    <div class="season-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">150%</span>
+                            <div class="stat-label">Price Comparison</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">3x</span>
+                            <div class="stat-label">Research Duration</div>
+                        </div>
+                    </div>
+                    <p><strong>Focus:</strong> Education, clothing, electronics categories</p>
+                    <p><strong>Behavior:</strong> Budget-conscious parents with longer research periods</p>
+                </div>
+
+                <div class="season-card" onclick="selectSeason(this, 'summer')">
+                    <div class="season-title">☀️ Summer Slowdown (Jun-Aug)</div>
+                    <div class="season-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">40%</span>
+                            <div class="stat-label">B2B Decrease</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">300%</span>
+                            <div class="stat-label">Travel App Increase</div>
+                        </div>
+                    </div>
+                    <p><strong>Shift:</strong> From productivity to entertainment and travel</p>
+                    <p><strong>Content:</strong> Visual, light, entertainment-focused works best</p>
+                </div>
+            </div>
+            <div id="seasonalAlert" class="educational-alert" style="display: none;">
+                <div class="alert-title">Seasonal Strategy Insight</div>
+                <p id="seasonalInsight"></p>
+            </div>
+        </div>
+
+        <!-- Viral Content Lifecycle -->
+        <div class="section">
+            <h2>Viral App Lifecycle Analysis</h2>
+            <div class="app-lifecycle">
+                <div class="app-card">
+                    <div class="app-header">
+                        <div class="app-icon tiktok-icon">🎵</div>
+                        <div class="app-name">TikTok in Europe (2018-2024)</div>
+                    </div>
+                    <div class="lifecycle-phase growth">
+                        <div class="phase-title">Growth Phase</div>
+                        <p>150M+ European users by 2022, youth adoption first</p>
+                    </div>
+                    <div class="lifecycle-phase peak">
+                        <div class="phase-title">Peak Engagement</div>
+                        <p>Became primary entertainment for Gen Z, brands rushing in</p>
+                    </div>
+                    <div class="lifecycle-phase decline">
+                        <div class="phase-title">Current Challenges</div>
+                        <p>• EU privacy regulations (GDPR concerns)<br>
+                        • Government scrutiny and potential bans<br>
+                        • User fatigue with algorithm changes</p>
+                    </div>
+                    <div class="educational-alert">
+                        <div class="alert-title">Key Learning</div>
+                        <p>Regulatory challenges can threaten even successful platforms - European market needs compliance-first approach</p>
+                    </div>
+                </div>
+
+                <div class="app-card">
+                    <div class="app-header">
+                        <div class="app-icon whatsapp-icon">💬</div>
+                        <div class="app-name">WhatsApp Business (2018-2024)</div>
+                    </div>
+                    <div class="lifecycle-phase growth">
+                        <div class="phase-title">Growth Phase</div>
+                        <p>Built on WhatsApp's 2B+ users, especially strong in Europe</p>
+                    </div>
+                    <div class="lifecycle-phase peak">
+                        <div class="phase-title">Peak Adoption</div>
+                        <p>200M+ businesses using it, essential for European SMEs</p>
+                    </div>
+                    <div class="lifecycle-phase decline">
+                        <div class="phase-title">Sustainability Factors</div>
+                        <p>• Solves real customer service needs<br>
+                        • Integrates with existing user habits<br>
+                        • Strong European data protection compliance</p>
+                    </div>
+                    <div class="educational-alert">
+                        <div class="alert-title">Key Learning</div>
+                        <p>Sustainable growth comes from solving real business problems, not chasing novelty</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adoption Curve -->
+        <div class="section">
+            <h2>User Adoption Timeline - Simplified</h2>
+            <p style="margin-bottom: 20px; color: #666;">Understanding how different user groups adopt new technology - click each group to see strategies:</p>
+            <div class="adoption-simplified">
+                <div class="adoption-group" onclick="showAdoptionStrategy('innovators')">
+                    <div class="group-icon">🚀</div>
+                    <div class="group-title">Tech Enthusiasts</div>
+                    <div class="group-percentage">2.5%</div>
+                    <div class="group-description">First to try anything new</div>
+                </div>
+                
+                <div class="adoption-group" onclick="showAdoptionStrategy('early-adopters')">
+                    <div class="group-icon">📣</div>
+                    <div class="group-title">Influencers</div>
+                    <div class="group-percentage">13.5%</div>
+                    <div class="group-description">Opinion leaders who influence others</div>
+                </div>
+                
+                <div class="adoption-group" onclick="showAdoptionStrategy('majority')">
+                    <div class="group-icon">👥</div>
+                    <div class="group-title">Mainstream Users</div>
+                    <div class="group-percentage">68%</div>
+                    <div class="group-description">Wait for proof before adopting</div>
+                </div>
+                
+                <div class="adoption-group" onclick="showAdoptionStrategy('laggards')">
+                    <div class="group-icon">🐌</div>
+                    <div class="group-title">Traditionalists</div>
+                    <div class="group-percentage">16%</div>
+                    <div class="group-description">Last to adopt, prefer familiar</div>
+                </div>
+            </div>
+            
+            <div id="adoptionStrategy" class="strategy-panel">
+                <div class="alert-title">Engagement Strategy</div>
+                <div id="strategyContent">Select a user group above to see targeted engagement strategies</div>
+            </div>
+        </div>
+
+        <!-- Sustainable vs Hype Trends -->
+        <div class="section">
+            <h2>Sustainable vs Hype Trend Indicators</h2>
+            <div class="trend-classification">
+                <div class="trend-type sustainable-trends">
+                    <h3>Sustainable Trend Indicators</h3>
+                    <ul class="trend-indicators">
+                        <li>Solves real problems - Addresses genuine user pain points</li>
+                        <li>Network effects - Value increases with more users</li>
+                        <li>Behavioral change - Creates new habits gradually</li>
+                        <li>Business model clarity - Clear path to monetization</li>
+                        <li>Platform evolution - Builds on existing behaviors</li>
+                    </ul>
+                    <div class="educational-alert">
+                        <div class="alert-title">Examples</div>
+                        <p>Video calling, Mobile payments, Cloud storage</p>
+                    </div>
+                </div>
+
+                <div class="trend-type hype-trends">
+                    <h3>Hype Trend Warning Signs</h3>
+                    <ul class="trend-indicators">
+                        <li>Solution seeking problem - Cool tech without clear use case</li>
+                        <li>Celebrity-driven - Popularity based on endorsements</li>
+                        <li>High friction - Requires significant behavior change</li>
+                        <li>Winner-takes-all - Only works if everyone adopts</li>
+                        <li>Monetization unclear - No obvious business model</li>
+                    </ul>
+                    <div class="educational-alert">
+                        <div class="alert-title">Examples</div>
+                        <p>QR code menus, 3D websites, Voice commerce</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Exercise -->
+        <div class="section">
+            <h2>Trend Analysis Challenge</h2>
+            <div class="trend-exercise">
+                <p style="margin-bottom: 20px; font-size: 1.1em; color: #666;">
+                    Select a trend below, then classify it as either sustainable or hype. See how your analysis compares!
+                </p>
+                
+                <div class="trend-examples">
+                    <div class="trend-card" onclick="selectTrend(this, 'ai-chatbots')">
+                        <div class="trend-name">🤖 AI Chatbots in Customer Service</div>
+                        <p>24/7 availability, handling routine inquiries</p>
+                    </div>
+                    <div class="trend-card" onclick="selectTrend(this, 'short-video')">
+                        <div class="trend-name">📱 Short-form Video Content</div>
+                        <p>TikTok-style content across all platforms</p>
+                    </div>
+                    <div class="trend-card" onclick="selectTrend(this, 'vr-meetings')">
+                        <div class="trend-name">🥽 Virtual Reality Meetings</div>
+                        <p>Immersive virtual conference rooms</p>
+                    </div>
+                </div>
+
+                <div class="classification-buttons" id="classificationButtons" style="display: none;">
+                    <button class="classify-btn sustainable-btn" onclick="classifyTrend('sustainable')">
+                        ✅ Sustainable Trend
+                    </button>
+                    <button class="classify-btn hype-btn" onclick="classifyTrend('hype')">
+                        ⚠️ Hype Trend
+                    </button>
+                </div>
+
+                <div id="resultsPanel" class="results-panel">
+                    <div class="alert-title">Analysis Results</div>
+                    <div id="analysisResult"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedSeason = null;
+        let selectedTrend = null;
+
+        // Seasonal pattern interactions
+        function selectSeason(card, season) {
+            // Remove active class from all cards
+            document.querySelectorAll('.season-card').forEach(c => c.classList.remove('active'));
+            
+            // Add active class to selected card
+            card.classList.add('active');
+            selectedSeason = season;
+
+            // Show seasonal insight
+            const insights = {
+                'holiday': 'Holiday seasons require robust infrastructure planning. Start performance optimization in October, prepare for 3x traffic, and focus on mobile experience since 70% of additional traffic comes from mobile devices.',
+                'backtoschool': 'Back-to-school periods favor educational content and price comparison tools. Parent demographics research differently - they spend 3x longer comparing options and are highly influenced by reviews from other parents.',
+                'summer': 'Summer shifts from productivity to entertainment. B2B apps see 40% usage drops, while travel and entertainment apps surge. Content should be lighter, more visual, and leisure-focused during these months.'
+            };
+
+            document.getElementById('seasonalAlert').style.display = 'block';
+            document.getElementById('seasonalInsight').textContent = insights[season];
+        }
+
+        // Adoption strategy display
+        function showAdoptionStrategy(group) {
+            // Remove selected class from all groups
+            document.querySelectorAll('.adoption-group').forEach(g => g.classList.remove('selected'));
+            
+            // Add selected class to clicked group
+            event.target.closest('.adoption-group').classList.add('selected');
+
+            const strategies = {
+                'innovators': {
+                    title: '🚀 Tech Enthusiasts Strategy',
+                    content: '<strong>What they want:</strong> Beta access, cutting-edge features, direct communication with developers.<br><br><strong>How to engage:</strong> Early access programs, developer blogs, technical documentation, GitHub access.<br><br><strong>Example:</strong> Spotify gave early API access to developers who built the first music discovery tools.'
+                },
+                'early-adopters': {
+                    title: '📣 Influencers Strategy', 
+                    content: '<strong>What they want:</strong> Exclusive access, community leadership, recognition for their influence.<br><br><strong>How to engage:</strong> Influencer programs, exclusive previews, community moderation roles, referral rewards.<br><br><strong>Example:</strong> TikTok\'s creator fund and early access to new features for top creators.'
+                },
+                'majority': {
+                    title: '👥 Mainstream Users Strategy',
+                    content: '<strong>What they want:</strong> Proven value, social proof, easy onboarding, reliable support.<br><br><strong>How to engage:</strong> Customer testimonials, free trials, simple tutorials, comprehensive help center.<br><br><strong>Example:</strong> WhatsApp\'s gradual feature rollout with clear explanations and user education.'
+                },
+                'laggards': {
+                    title: '🐌 Traditionalists Strategy',
+                    content: '<strong>What they want:</strong> Familiar interfaces, minimal change, strong support, clear migration paths.<br><br><strong>How to engage:</strong> Optional updates, classic UI modes, phone support, step-by-step migration guides.<br><br><strong>Example:</strong> Microsoft Office\'s ribbon interface with option to revert to classic menus.'
+                }
+            };
+
+            const strategy = strategies[group];
+            document.getElementById('strategyContent').innerHTML = `
+                <h4 style="color: #2c3e50; margin-bottom: 15px;">${strategy.title}</h4>
+                <p style="line-height: 1.6; color: #4a5568;">${strategy.content}</p>
+            `;
+            document.getElementById('adoptionStrategy').classList.add('show');
+        }
+
+        // Trend selection and classification
+        function selectTrend(card, trend) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.trend-card').forEach(c => c.classList.remove('selected'));
+            
+            // Add selected class to clicked card
+            card.classList.add('selected');
+            selectedTrend = trend;
+
+            // Show classification buttons
+            document.getElementById('classificationButtons').style.display = 'flex';
+            document.getElementById('resultsPanel').classList.remove('show');
+        }
+
+        function classifyTrend(classification) {
+            if (!selectedTrend) return;
+
+            const trendAnalysis = {
+                'ai-chatbots': {
+                    correct: 'sustainable',
+                    reasoning: 'AI chatbots solve real problems (24/7 support, cost reduction), have clear business models, and build on existing customer service behaviors. They provide genuine value by handling routine inquiries efficiently.',
+                    indicators: ['✅ Solves real problems', '✅ Clear cost savings', '✅ Builds on existing support channels', '✅ Network effects as AI learns']
+                },
+                'short-video': {
+                    correct: 'sustainable',
+                    reasoning: 'Short-form video addresses shrinking attention spans and mobile-first consumption. It has proven engagement metrics, clear ad monetization, and builds on existing social behaviors.',
+                    indicators: ['✅ Matches user behavior patterns', '✅ Clear monetization through ads', '✅ Builds on social sharing habits', '✅ Proven engagement metrics']
+                },
+                'vr-meetings': {
+                    correct: 'hype',
+                    reasoning: 'VR meetings require expensive hardware, cause fatigue, and don\'t solve problems better than video calls. High friction adoption and unclear advantage over existing solutions.',
+                    indicators: ['⚠️ High friction (expensive hardware)', '⚠️ Solution seeking problem', '⚠️ Fatigue issues not solved', '⚠️ No clear advantage over video calls']
+                }
+            };
+
+            const analysis = trendAnalysis[selectedTrend];
+            const isCorrect = classification === analysis.correct;
+            
+            let resultHTML = `
+                <h4 style="color: ${isCorrect ? '#28a745' : '#dc3545'}; margin-bottom: 15px;">
+                    ${isCorrect ? '✅ Correct Analysis!' : '❌ Different Perspective'}
+                </h4>
+                <p style="margin-bottom: 15px;"><strong>Expert Analysis:</strong> This trend is considered <strong>${analysis.correct}</strong>.</p>
+                <p style="margin-bottom: 15px;"><strong>Reasoning:</strong> ${analysis.reasoning}</p>
+                <div style="margin-top: 15px;">
+                    <strong>Key Indicators:</strong>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        ${analysis.indicators.map(indicator => `<li style="margin-bottom: 5px;">${indicator}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            if (!isCorrect) {
+                resultHTML += `
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>💡 Learning Opportunity:</strong> Consider how this trend performs against the sustainability indicators: 
+                        Does it solve real problems? Is there a clear business model? Does it build on existing behaviors?
+                    </div>
+                `;
+            }
+
+            document.getElementById('analysisResult').innerHTML = resultHTML;
+            document.getElementById('resultsPanel').classList.add('show');
+        }
+
+        // Initialize with first seasonal pattern active
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstSeasonCard = document.querySelector('.season-card');
+            if (firstSeasonCard) {
+                selectSeason(firstSeasonCard, 'holiday');
+            }
+        });
+    </script>
+</body>
+</html>

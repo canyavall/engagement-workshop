@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: #2d3748;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-content {
+            padding: 2rem;
+        }
+        
+        /* Loading Speed Simulator */
+        .speed-simulator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .speed-demo {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .demo-header {
+            background: #4a5568;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e53e3e;
+            margin-bottom: 0.5rem;
+        }
+        
+        .loading-text {
+            color: #718096;
+            text-align: center;
+        }
+        
+        .demo-content {
+            padding: 2rem;
+            min-height: 300px;
+        }
+        
+        .speed-controls {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .speed-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .speed-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .speed-btn:hover {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+        
+        .speed-btn.loading {
+            border-color: #e53e3e;
+            background: #fed7d7;
+            cursor: not-allowed;
+        }
+        
+        /* Progressive Loading Demo */
+        .progressive-demo {
+            margin: 2rem 0;
+        }
+        
+        .progressive-controls {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .progressive-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .progressive-btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+        
+        .progressive-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progressive-content {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin: 2rem 0;
+            overflow: hidden;
+            min-height: 400px;
+        }
+        
+        .progressive-stage {
+            padding: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            opacity: 0.3;
+            transition: all 1s ease;
+        }
+        
+        .progressive-stage.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .progressive-stage.loading {
+            opacity: 0.6;
+            background: linear-gradient(90deg, #f8f9fa 25%, #e9ecef 50%, #f8f9fa 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Image Optimization Demo */
+        .image-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .image-comparison {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .image-header {
+            background: #4a5568;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        
+        .image-container {
+            padding: 2rem;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .demo-image {
+            width: 100%;
+            height: 150px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        .loading-bar {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Performance Metrics Display */
+        .metrics-display {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-good { color: #38a169; }
+        .metric-warning { color: #d69e2e; }
+        .metric-poor { color: #e53e3e; }
+        
+        .metric-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        /* Loading Animation Psychology */
+        .loader-comparison {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .loader-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .loader-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .loader-card:hover {
+            border-color: #4299e1;
+            transform: translateY(-2px);
+        }
+        
+        .loader-container {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        
+        /* Loader Animations */
+        .loader-text {
+            font-size: 1.2rem;
+            color: #4a5568;
+            animation: textPulse 2s infinite;
+        }
+        
+        @keyframes textPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loader-circle {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loader-dots {
+            width: 60px;
+            height: 60px;
+            position: relative;
+        }
+        
+        .loader-dots .dot {
+            width: 8px;
+            height: 8px;
+            background: #4299e1;
+            border-radius: 50%;
+            position: absolute;
+            animation: dotRotate 2s infinite linear;
+        }
+        
+        .loader-dots .dot:nth-child(1) { top: 0; left: 50%; margin-left: -4px; animation-delay: 0s; }
+        .loader-dots .dot:nth-child(2) { top: 15%; right: 15%; animation-delay: -0.25s; }
+        .loader-dots .dot:nth-child(3) { top: 50%; right: 0; margin-top: -4px; animation-delay: -0.5s; }
+        .loader-dots .dot:nth-child(4) { bottom: 15%; right: 15%; animation-delay: -0.75s; }
+        .loader-dots .dot:nth-child(5) { bottom: 0; left: 50%; margin-left: -4px; animation-delay: -1s; }
+        .loader-dots .dot:nth-child(6) { bottom: 15%; left: 15%; animation-delay: -1.25s; }
+        .loader-dots .dot:nth-child(7) { top: 50%; left: 0; margin-top: -4px; animation-delay: -1.5s; }
+        .loader-dots .dot:nth-child(8) { top: 15%; left: 15%; animation-delay: -1.75s; }
+        
+        @keyframes dotRotate {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .loader-bounce {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bounce-ball {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(45deg, #4299e1, #667eea);
+            border-radius: 50%;
+            position: relative;
+            animation: morphingBlob 4s infinite;
+        }
+        
+        .bounce-ball::before,
+        .bounce-ball::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            opacity: 0;
+            animation: splitBlobs 4s infinite;
+        }
+        
+        .bounce-ball::before {
+            animation-delay: 0.5s;
+        }
+        
+        .bounce-ball::after {
+            animation-delay: 1s;
+        }
+        
+        @keyframes morphingBlob {
+            0% { 
+                transform: scale(1) rotate(0deg);
+                border-radius: 50%;
+                background: linear-gradient(45deg, #4299e1, #667eea);
+            }
+            20% { 
+                transform: scale(1.4) rotate(90deg);
+                border-radius: 30% 70% 70% 30%;
+                background: linear-gradient(45deg, #667eea, #764ba2);
+            }
+            40% { 
+                transform: scale(1.8) rotate(180deg);
+                border-radius: 70% 30% 30% 70%;
+                background: linear-gradient(45deg, #764ba2, #f093fb);
+            }
+            60% { 
+                transform: scale(1.2) rotate(270deg);
+                border-radius: 40% 60% 60% 40%;
+                background: linear-gradient(45deg, #f093fb, #f5576c);
+            }
+            80% { 
+                transform: scale(0.8) rotate(360deg);
+                border-radius: 60% 40% 40% 60%;
+                background: linear-gradient(45deg, #f5576c, #4facfe);
+            }
+            100% { 
+                transform: scale(1) rotate(360deg);
+                border-radius: 50%;
+                background: linear-gradient(45deg, #4299e1, #667eea);
+            }
+        }
+        
+        @keyframes splitBlobs {
+            0%, 30% { 
+                opacity: 0;
+                transform: scale(0.5) translate(0, 0);
+            }
+            40% { 
+                opacity: 1;
+                transform: scale(0.8) translate(-15px, -15px);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1) translate(-25px, -25px);
+            }
+            70% { 
+                opacity: 0.7;
+                transform: scale(0.6) translate(-35px, -35px) rotate(180deg);
+            }
+            100% { 
+                opacity: 0;
+                transform: scale(0.2) translate(-50px, -50px) rotate(360deg);
+            }
+        }
+        
+        /* Test Area */
+        .loader-test-area {
+            background: white;
+            border: 2px solid #4299e1;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .test-header h4 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        
+        .test-content {
+            margin: 2rem 0;
+        }
+        
+        #test-loader-container {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        .test-btn, .stop-btn, .reset-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .test-btn:hover, .reset-btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+        
+        .stop-btn {
+            background: #e53e3e;
+            font-size: 1.1rem;
+            padding: 1rem 2rem;
+        }
+        
+        .stop-btn:hover {
+            background: #c53030;
+        }
+        
+        .test-results {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        /* User Patience Simulator */
+        .patience-simulator {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .patience-meter {
+            width: 300px;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin: 2rem auto;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .patience-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+        
+        .patience-high { background: linear-gradient(90deg, #38a169, #2f855a); }
+        .patience-medium { background: linear-gradient(90deg, #d69e2e, #b7791f); }
+        .patience-low { background: linear-gradient(90deg, #e53e3e, #c53030); }
+        
+        .patience-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        
+        .patience-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .patience-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .patience-btn.wait {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .patience-btn.leave {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .patience-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .patience-stats {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .patience-loader-selection {
+            margin: 2rem 0;
+        }
+        
+        .patience-loader-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .patience-loader-btn {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: white;
+            color: #4299e1;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .patience-loader-btn:hover {
+            background: #4299e1;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .patience-test-area {
+            background: #f0f8ff;
+            border: 2px solid #4299e1;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .patience-loading-container {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        /* Network Speed Simulator */
+        .network-simulator {
+            margin: 2rem 0;
+        }
+        
+        .network-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .network-btn {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .network-btn.active {
+            border-color: #4299e1;
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+        
+        .network-simulation {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .stats-display {
+            background: #2d3748;
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #68d391;
+        }
+        
+        @media (max-width: 768px) {
+            .speed-simulator,
+            .image-demo {
+                grid-template-columns: 1fr;
+            }
+            
+            .patience-meter {
+                width: 250px;
+            }
+            
+            .speed-buttons,
+            .patience-actions,
+            .network-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Performance Interactive Demo</h1>
+        <p>Experience how loading speed affects user engagement and behavior</p>
+    </div>
+    
+    <div class="container">
+        <!-- Loading Speed Simulator -->
+        <div class="demo-section">
+            <div class="section-title">⏱️ Loading Speed Simulator</div>
+            <div class="section-content">
+                <div class="speed-controls">
+                    <p>Click the buttons below to experience different loading speeds and feel the user frustration:</p>
+                    <div class="speed-buttons">
+                        <button class="speed-btn" data-speed="1" data-label="⚡ 1 Second (Excellent)">⚡ 1 Second</button>
+                        <button class="speed-btn" data-speed="3" data-label="😐 3 Seconds (Acceptable)">😐 3 Seconds</button>
+                        <button class="speed-btn" data-speed="5" data-label="😟 5 Seconds (Slow)">😟 5 Seconds</button>
+                        <button class="speed-btn" data-speed="8" data-label="😡 8 Seconds (Frustrating)">😡 8 Seconds</button>
+                    </div>
+                </div>
+                
+                <div class="speed-simulator">
+                    <div class="speed-demo" id="speedDemo1">
+                        <div class="demo-header">Website Loading Simulation</div>
+                        <div class="loading-overlay" id="loadingOverlay1">
+                            <div class="spinner"></div>
+                            <div class="loading-timer" id="loadingTimer1">0s</div>
+                            <div class="loading-text">Loading content...</div>
+                        </div>
+                        <div class="demo-content">
+                            <h3>Welcome to Our Site!</h3>
+                            <p>This is the content that users are waiting to see. Every second of delay increases the chance they'll leave before seeing this.</p>
+                            <div style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                                <h4>Key Features</h4>
+                                <ul style="text-align: left; margin: 1rem 0;">
+                                    <li>Fast and responsive design</li>
+                                    <li>User-friendly interface</li>
+                                    <li>Mobile-optimized experience</li>
+                                    <li>Secure and reliable</li>
+                                </ul>
+                            </div>
+                            <button style="background: #4299e1; color: white; padding: 1rem 2rem; border: none; border-radius: 8px; cursor: pointer;">Get Started</button>
+                        </div>
+                    </div>
+                    
+                    <div class="speed-demo">
+                        <div class="demo-header">User Patience Meter</div>
+                        <div class="demo-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <div style="font-size: 4rem; margin-bottom: 1rem;" id="patienceEmoji">😊</div>
+                            <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem;" id="patienceText">Ready to browse</div>
+                            <div style="text-align: center; color: #718096;" id="patienceDescription">User is eager to see your content</div>
+                            <div class="patience-meter" style="width: 200px; margin: 2rem 0;">
+                                <div class="patience-fill patience-high" id="patienceFill" style="width: 100%;"></div>
+                            </div>
+                            <div id="bounceStats" style="margin-top: 1rem; font-weight: bold; color: #e53e3e;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progressive Loading Demo -->
+        <div class="demo-section">
+            <div class="section-title">🔄 Progressive Loading Strategies</div>
+            <div class="section-content">
+                <div class="progressive-demo">
+                    <div class="progressive-controls">
+                        <p>See how progressive loading keeps users engaged while content loads:</p>
+                        <button class="progressive-btn" id="progressiveBtn" onclick="startProgressiveLoading()">Start Progressive Loading Demo</button>
+                    </div>
+                    
+                    <div class="progressive-content" id="progressiveContent">
+                        <div class="progressive-stage" id="stage1">
+                            <h3>🔤 Critical Text Content</h3>
+                            <p>This loads first - users can start reading immediately. Essential information appears within the first second to provide immediate value.</p>
+                        </div>
+                        <div class="progressive-stage" id="stage2">
+                            <h3>🎨 Styling & Layout</h3>
+                            <p>Visual styling applies next, making content more readable and branded. The site becomes more visually appealing while maintaining functionality.</p>
+                        </div>
+                        <div class="progressive-stage" id="stage3">
+                            <h3>🖼️ Images & Media</h3>
+                            <p>Images load after critical content, using lazy loading and proper sizing. Users already have the information they need.</p>
+                        </div>
+                        <div class="progressive-stage" id="stage4">
+                            <h3>✨ Enhancements & Interactions</h3>
+                            <p>JavaScript enhancements, animations, and interactive features load last. These improve the experience without blocking initial access.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Image Optimization Demo -->
+        <div class="demo-section">
+            <div class="section-title">🖼️ Image Optimization Impact</div>
+            <div class="section-content">
+                <p>Compare how different image optimization strategies affect loading performance:</p>
+                
+                <div class="image-demo">
+                    <div class="image-comparison">
+                        <div class="image-header">❌ Unoptimized Images</div>
+                        <div class="image-container">
+                            <div class="demo-image">
+                                <div class="image-placeholder">Loading 2.3MB image...</div>
+                            </div>
+                            <div class="loading-bar">
+                                <div class="loading-progress" id="slowImageProgress"></div>
+                            </div>
+                            <p><strong>2.3MB</strong> • JPEG • Full resolution</p>
+                            <p style="color: #e53e3e; font-size: 0.9rem;">8-12 seconds on 3G</p>
+                        </div>
+                    </div>
+                    
+                    <div class="image-comparison">
+                        <div class="image-header">✅ Optimized Images</div>
+                        <div class="image-container">
+                            <div class="demo-image" style="background: linear-gradient(45deg, #4299e1, #3182ce); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                Optimized Image Loaded!
+                            </div>
+                            <div class="loading-bar">
+                                <div class="loading-progress" id="fastImageProgress" style="width: 100%; background: #38a169;"></div>
+                            </div>
+                            <p><strong>89KB</strong> • WebP • Responsive</p>
+                            <p style="color: #38a169; font-size: 0.9rem;">1-2 seconds on 3G</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metrics-display">
+                    <h4>Image Optimization Techniques</h4>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value metric-good">96%</div>
+                            <div class="metric-label">Size Reduction with WebP</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value metric-good">60%</div>
+                            <div class="metric-label">Faster Load with Lazy Loading</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value metric-good">40%</div>
+                            <div class="metric-label">Better Performance with CDN</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value metric-good">75%</div>
+                            <div class="metric-label">Bandwidth Saved</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Network Speed Impact -->
+        <div class="demo-section">
+            <div class="section-title">📶 Network Speed Reality Check</div>
+            <div class="section-content">
+                <div class="network-simulator">
+                    <p>See how your site performs on different connection speeds worldwide:</p>
+                    
+                    <div class="network-controls">
+                        <button class="network-btn active" data-speed="broadband" data-time="1.2">🚀 Broadband (25+ Mbps)</button>
+                        <button class="network-btn" data-speed="4g" data-time="3.8">📱 4G Mobile (10 Mbps)</button>
+                        <button class="network-btn" data-speed="3g" data-time="8.5">📶 3G Mobile (1.5 Mbps)</button>
+                        <button class="network-btn" data-speed="slow" data-time="15.2">🐌 Slow Connection (0.5 Mbps)</button>
+                    </div>
+                    
+                    <div class="network-simulation" id="networkSimulation">
+                        <h4 id="networkTitle">🚀 Broadband Connection</h4>
+                        <p>Your 2MB webpage loads in: <strong id="networkTime">1.2 seconds</strong></p>
+                        <div class="patience-meter">
+                            <div class="patience-fill patience-high" id="networkPatienceFill" style="width: 100%;"></div>
+                        </div>
+                        <p id="networkDescription">Users are happy and engaged</p>
+                        <div style="margin: 2rem 0; padding: 1rem; background: #f0fff4; border-radius: 8px; border: 2px solid #38a169;">
+                            <strong>Global Reality:</strong> <span id="globalStats">45% of users have broadband speeds</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Animation Psychology -->
+        <div class="demo-section">
+            <div class="section-title">🔄 Loading Animation Psychology</div>
+            <div class="section-content">
+                <div class="loader-comparison">
+                    <h4>Which loading animation makes you feel more patient?</h4>
+                    <p>Different loading animations affect user patience differently. Test each one:</p>
+                    
+                    <div class="loader-grid">
+                        <div class="loader-card">
+                            <h5>1. Text Only</h5>
+                            <div class="loader-container">
+                                <div id="loader-text" class="loader-text">Loading...</div>
+                            </div>
+                            <button onclick="testLoader('text')" class="test-btn">Test This Loader</button>
+                        </div>
+                        
+                        <div class="loader-card">
+                            <h5>2. Circle Spinner</h5>
+                            <div class="loader-container">
+                                <div id="loader-circle" class="loader-circle"></div>
+                            </div>
+                            <button onclick="testLoader('circle')" class="test-btn">Test This Loader</button>
+                        </div>
+                        
+                        <div class="loader-card">
+                            <h5>3. Dots Circle</h5>
+                            <div class="loader-container">
+                                <div id="loader-dots" class="loader-dots">
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                </div>
+                            </div>
+                            <button onclick="testLoader('dots')" class="test-btn">Test This Loader</button>
+                        </div>
+                        
+                        <div class="loader-card">
+                            <h5>4. Morphing Blob</h5>
+                            <div class="loader-container">
+                                <div id="loader-bounce" class="loader-bounce">
+                                    <div class="bounce-ball"></div>
+                                </div>
+                            </div>
+                            <button onclick="testLoader('bounce')" class="test-btn">Test This Loader</button>
+                        </div>
+                    </div>
+                    
+                    <div id="loader-test-area" class="loader-test-area" style="display: none;">
+                        <div class="test-header">
+                            <h4>Testing: <span id="current-loader-name"></span></h4>
+                            <p>Wait as long as you feel comfortable, then click "I'm Done Waiting"</p>
+                        </div>
+                        <div class="test-content">
+                            <div id="test-loader-container"></div>
+                            <button id="stop-waiting-btn" onclick="stopWaitingTest()" class="stop-btn">I'm Done Waiting</button>
+                        </div>
+                        <div id="test-results" class="test-results" style="display: none;">
+                            <h5>Your Patience Results:</h5>
+                            <div id="patience-time"></div>
+                            <div id="patience-analysis"></div>
+                            <button onclick="resetLoaderTest()" class="reset-btn">Try Another Loader</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Statistics -->
+        <div class="stats-display">
+            <h3>📊 Performance Impact Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">123%</div>
+                    <div>Bounce rate increase: 10s vs 1s load</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">53%</div>
+                    <div>Mobile users leave after 3+ seconds</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">$2.6B</div>
+                    <div>Annual revenue loss from slow sites</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">16%</div>
+                    <div>User satisfaction drop per second delay</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2.5x</div>
+                    <div>Higher conversion: 1s vs 5s load</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">47%</div>
+                    <div>Expect ≤2 second load times</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTimer = null;
+        let userPatienceLevel = 10;
+        let waitClicks = 0;
+        
+        // Loading Speed Simulator
+        const speedButtons = document.querySelectorAll('.speed-btn');
+        const loadingOverlay = document.getElementById('loadingOverlay1');
+        const loadingTimer = document.getElementById('loadingTimer1');
+        const patienceEmoji = document.getElementById('patienceEmoji');
+        const patienceText = document.getElementById('patienceText');
+        const patienceDescription = document.getElementById('patienceDescription');
+        const patienceFill = document.getElementById('patienceFill');
+        const bounceStats = document.getElementById('bounceStats');
+        
+        const patienceStages = {
+            1: { emoji: '😊', text: 'Excellent!', desc: 'Users are happy and engaged', fill: 100, class: 'patience-high', bounce: '7% bounce rate' },
+            3: { emoji: '😐', text: 'Acceptable', desc: 'Users are still patient', fill: 75, class: 'patience-medium', bounce: '32% bounce rate (+25% vs 1s)' },
+            5: { emoji: '😟', text: 'Getting impatient', desc: 'Users start considering leaving', fill: 50, class: 'patience-low', bounce: '90% bounce rate (+83% vs 1s)' },
+            8: { emoji: '😡', text: 'Very frustrated', desc: 'Most users have already left', fill: 20, class: 'patience-low', bounce: '123% bounce rate (+116% vs 1s)' }
+        };
+        
+        speedButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (currentTimer) return; // Prevent multiple clicks
+                
+                const speed = parseInt(this.dataset.speed);
+                simulateLoading(speed);
+            });
+        });
+        
+        function simulateLoading(seconds) {
+            // Disable all buttons
+            speedButtons.forEach(btn => {
+                btn.classList.add('loading');
+                btn.disabled = true;
+            });
+            
+            // Show loading overlay
+            loadingOverlay.classList.remove('hidden');
+            
+            let timeElapsed = 0;
+            currentTimer = setInterval(() => {
+                timeElapsed += 0.1;
+                loadingTimer.textContent = timeElapsed.toFixed(1) + 's';
+                
+                // Update patience based on time
+                const stage = patienceStages[seconds];
+                const progress = Math.max(0, stage.fill - (timeElapsed / seconds * stage.fill));
+                
+                if (timeElapsed >= 1) updatePatience(Math.ceil(timeElapsed));
+                
+                if (timeElapsed >= seconds) {
+                    clearInterval(currentTimer);
+                    currentTimer = null;
+                    
+                    // Hide loading overlay
+                    setTimeout(() => {
+                        loadingOverlay.classList.add('hidden');
+                        
+                        // Re-enable buttons
+                        speedButtons.forEach(btn => {
+                            btn.classList.remove('loading');
+                            btn.disabled = false;
+                        });
+                        
+                        // Show final stats
+                        const finalStage = patienceStages[seconds];
+                        updatePatience(seconds);
+                        
+                        setTimeout(() => {
+                            alert(`Loading complete! At ${seconds} seconds:\n• ${finalStage.bounce}\n• ${finalStage.desc}`);
+                        }, 500);
+                    }, 500);
+                }
+            }, 100);
+        }
+        
+        function updatePatience(seconds) {
+            let stage;
+            if (seconds <= 1) stage = patienceStages[1];
+            else if (seconds <= 3) stage = patienceStages[3];
+            else if (seconds <= 5) stage = patienceStages[5];
+            else stage = patienceStages[8];
+            
+            patienceEmoji.textContent = stage.emoji;
+            patienceText.textContent = stage.text;
+            patienceDescription.textContent = stage.desc;
+            patienceFill.style.width = stage.fill + '%';
+            patienceFill.className = `patience-fill ${stage.class}`;
+            bounceStats.textContent = stage.bounce;
+        }
+        
+        // Progressive Loading Demo
+        let progressiveActive = false;
+        
+        function startProgressiveLoading() {
+            if (progressiveActive) return;
+            progressiveActive = true;
+            
+            const btn = document.getElementById('progressiveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Loading...';
+            
+            // Reset all stages
+            document.querySelectorAll('.progressive-stage').forEach(stage => {
+                stage.classList.remove('loaded', 'loading');
+            });
+            
+            // Load stages progressively
+            const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+            const delays = [500, 1500, 3000, 4500];
+            
+            stages.forEach((stageId, index) => {
+                const stage = document.getElementById(stageId);
+                
+                // Show loading state
+                setTimeout(() => {
+                    stage.classList.add('loading');
+                }, delays[index] - 200);
+                
+                // Show loaded state
+                setTimeout(() => {
+                    stage.classList.remove('loading');
+                    stage.classList.add('loaded');
+                }, delays[index]);
+            });
+            
+            // Re-enable button
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = 'Start Progressive Loading Demo';
+                progressiveActive = false;
+            }, 5000);
+        }
+        
+        // Image Loading Simulation
+        function simulateImageLoading() {
+            const slowProgress = document.getElementById('slowImageProgress');
+            const fastProgress = document.getElementById('fastImageProgress');
+            
+            // Reset
+            slowProgress.style.width = '0%';
+            fastProgress.style.width = '100%'; // Already optimized
+            
+            // Simulate slow loading
+            let progress = 0;
+            const imageTimer = setInterval(() => {
+                progress += 2;
+                slowProgress.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(imageTimer);
+                }
+            }, 100);
+        }
+        
+        // Network Speed Simulator
+        const networkButtons = document.querySelectorAll('.network-btn');
+        const networkTitle = document.getElementById('networkTitle');
+        const networkTime = document.getElementById('networkTime');
+        const networkPatienceFill = document.getElementById('networkPatienceFill');
+        const networkDescription = document.getElementById('networkDescription');
+        const globalStats = document.getElementById('globalStats');
+        
+        const networkData = {
+            broadband: {
+                title: '🚀 Broadband Connection',
+                time: '1.2 seconds',
+                patience: 100,
+                patienceClass: 'patience-high',
+                description: 'Users are happy and engaged',
+                global: '45% of users have broadband speeds'
+            },
+            '4g': {
+                title: '📱 4G Mobile Connection',
+                time: '3.8 seconds',
+                patience: 70,
+                patienceClass: 'patience-medium',
+                description: 'Users are getting slightly impatient',
+                global: '35% of users have 4G mobile speeds'
+            },
+            '3g': {
+                title: '📶 3G Mobile Connection',
+                time: '8.5 seconds',
+                patience: 30,
+                patienceClass: 'patience-low',
+                description: 'Most users are frustrated and considering leaving',
+                global: '15% of users still use 3G speeds'
+            },
+            slow: {
+                title: '🐌 Slow Connection',
+                time: '15.2 seconds',
+                patience: 10,
+                patienceClass: 'patience-low',
+                description: 'Users have likely already left',
+                global: '5% of users have very slow connections'
+            }
+        };
+        
+        networkButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                networkButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const speed = this.dataset.speed;
+                const data = networkData[speed];
+                
+                networkTitle.textContent = data.title;
+                networkTime.textContent = data.time;
+                networkPatienceFill.style.width = data.patience + '%';
+                networkPatienceFill.className = `patience-fill ${data.patienceClass}`;
+                networkDescription.textContent = data.description;
+                globalStats.textContent = data.global;
+            });
+        });
+        
+        // Loading Animation Psychology
+        let testStartTime = 0;
+        let testTimer = null;
+        let currentLoaderType = '';
+        
+        function testLoader(loaderType) {
+            currentLoaderType = loaderType;
+            const testArea = document.getElementById('loader-test-area');
+            const loaderName = document.getElementById('current-loader-name');
+            const testContainer = document.getElementById('test-loader-container');
+            const testResults = document.getElementById('test-results');
+            
+            // Set loader name
+            const loaderNames = {
+                'text': 'Text Only Loading',
+                'circle': 'Circle Spinner',
+                'dots': 'Dots Circle',
+                'bounce': 'Morphing Blob'
+            };
+            
+            loaderName.textContent = loaderNames[loaderType];
+            
+            // Create the appropriate loader in test container
+            testContainer.innerHTML = createTestLoader(loaderType);
+            
+            // Show test area, hide results
+            testArea.style.display = 'block';
+            testResults.style.display = 'none';
+            
+            // Start the timer
+            testStartTime = Date.now();
+            
+            // Scroll to test area
+            testArea.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function createTestLoader(type) {
+            switch(type) {
+                case 'text':
+                    return '<div class="loader-text">Loading...</div>';
+                case 'circle':
+                    return '<div class="loader-circle"></div>';
+                case 'dots':
+                    return '<div class="loader-dots">' + 
+                           '<div class="dot"></div>'.repeat(8) + 
+                           '</div>';
+                case 'bounce':
+                    return '<div class="loader-bounce"><div class="bounce-ball"></div></div>';
+                default:
+                    return '<div class="loader-text">Loading...</div>';
+            }
+        }
+        
+        function stopWaitingTest() {
+            const testTime = Date.now() - testStartTime;
+            const seconds = (testTime / 1000).toFixed(1);
+            
+            // Show results
+            const testResults = document.getElementById('test-results');
+            const patienceTime = document.getElementById('patience-time');
+            const patienceAnalysis = document.getElementById('patience-analysis');
+            
+            patienceTime.innerHTML = `<strong>You waited: ${seconds} seconds</strong>`;
+            
+            // Analyze patience based on time and loader type
+            let analysis = '';
+            if (seconds < 3) {
+                analysis = '⚡ Very impatient - You expect instant results! ';
+            } else if (seconds < 6) {
+                analysis = '😐 Average patience - You wait a reasonable amount. ';
+            } else if (seconds < 10) {
+                analysis = '😌 Patient user - You give sites more time to load. ';
+            } else {
+                analysis = '🧘 Extremely patient - You wait longer than most users! ';
+            }
+            
+            // Add loader-specific insights
+            const loaderInsights = {
+                'text': 'Text-only loading provides no visual progress indicator, often feeling the slowest.',
+                'circle': 'Simple spinners are familiar but don\'t indicate actual progress.',
+                'dots': 'Animated dots can feel more engaging and make waiting feel shorter.',
+                'bounce': 'Morphing blob animations are mesmerizing and can significantly increase patience through visual engagement.'
+            };
+            
+            analysis += loaderInsights[currentLoaderType];
+            patienceAnalysis.innerHTML = analysis;
+            
+            testResults.style.display = 'block';
+        }
+        
+        function resetLoaderTest() {
+            document.getElementById('loader-test-area').style.display = 'none';
+            window.scrollTo({ top: document.querySelector('.loader-comparison').offsetTop - 100, behavior: 'smooth' });
+        }
+        
+        // User Patience Experiment  
+        let patienceStartTime = 0;
+        let patienceTimer = null;
+        let currentPatienceLoader = '';
+        
+        function startPatienceTest(loaderType) {
+            currentPatienceLoader = loaderType;
+            const selection = document.getElementById('patienceLoaderSelection');
+            const testArea = document.getElementById('patienceTestArea');
+            const loadingContainer = document.getElementById('patienceLoadingContainer');
+            const results = document.getElementById('patienceResults');
+            
+            // Hide selection, show test area
+            selection.style.display = 'none';
+            testArea.style.display = 'block';
+            results.style.display = 'none';
+            
+            // Create the appropriate loader
+            loadingContainer.innerHTML = createTestLoader(loaderType);
+            
+            // Start the hidden timer
+            patienceStartTime = Date.now();
+            
+            // Scroll to test area
+            testArea.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function endPatienceTest() {
+            const testTime = Date.now() - patienceStartTime;
+            const seconds = (testTime / 1000).toFixed(1);
+            
+            // Show results
+            const results = document.getElementById('patienceResults');
+            const analysis = document.getElementById('patienceAnalysis');
+            
+            let analysisText = '';
+            
+            // Patience level analysis
+            if (seconds < 2) {
+                analysisText = '⚡ **Ultra Impatient** - You expect instant results! Most loading screens would frustrate you. ';
+            } else if (seconds < 5) {
+                analysisText = '😤 **Low Patience** - You want things fast. You\'re in the majority of users who abandon slow sites. ';
+            } else if (seconds < 8) {
+                analysisText = '😐 **Average Patience** - You wait a reasonable amount of time. You represent typical user behavior. ';
+            } else if (seconds < 12) {
+                analysisText = '😌 **High Patience** - You give sites more time to load than most users. ';
+            } else {
+                analysisText = '🧘 **Extremely Patient** - You wait longer than 90% of users! You\'re very forgiving of slow loading. ';
+            }
+            
+            // Add loader-specific insights
+            const loaderInsights = {
+                'text': 'Text-only loading feels the longest because there\'s no visual progress or engagement.',
+                'circle': 'Simple spinners are familiar but can feel monotonous during longer waits.',
+                'dots': 'Animated dots provide visual interest and can make waiting feel more tolerable.',
+                'bounce': 'Creative animations can be engaging but may become distracting over time.'
+            };
+            
+            analysisText += `<br><br>**${loaderInsights[currentPatienceLoader]}**`;
+            analysisText += `<br><br>🕒 **Your wait time: ${seconds} seconds**`;
+            
+            // Add context about typical user behavior
+            if (seconds > 10) {
+                analysisText += '<br><br>🚨 **Business Impact**: Most users (53%) would have left by now! Your patience is rare.';
+            } else if (seconds > 6) {
+                analysisText += '<br><br>📊 **Business Impact**: About 70% of users would still be waiting with you.';
+            } else {
+                analysisText += '<br><br>✅ **Business Impact**: You left within the acceptable range for most users.';
+            }
+            
+            analysis.innerHTML = analysisText;
+            results.style.display = 'block';
+            
+            // Hide test area
+            document.getElementById('patienceTestArea').style.display = 'none';
+            
+            // Show reset option
+            setTimeout(() => {
+                const resetBtn = document.createElement('button');
+                resetBtn.textContent = 'Try Another Loader';
+                resetBtn.className = 'patience-loader-btn';
+                resetBtn.onclick = resetPatienceTest;
+                results.appendChild(resetBtn);
+            }, 2000);
+        }
+        
+        function resetPatienceTest() {
+            document.getElementById('patienceLoaderSelection').style.display = 'block';
+            document.getElementById('patienceTestArea').style.display = 'none';
+            document.getElementById('patienceResults').style.display = 'none';
+            
+            // Remove any existing reset buttons
+            const resetBtns = document.querySelectorAll('#patienceResults .patience-loader-btn');
+            resetBtns.forEach(btn => btn.remove());
+        }
+        
+        function waitLonger() {
+            waitClicks++;
+            userPatienceLevel = Math.max(0, userPatienceLevel - 2);
+            
+            userPatienceFill.style.width = (userPatienceLevel * 10) + '%';
+            userPatienceText.textContent = userPatienceLevel > 0 ? 
+                `I'm patient: ${userPatienceLevel}s remaining` : 
+                'Patience exhausted!';
+            
+            if (userPatienceLevel <= 3) {
+                userPatienceFill.className = 'patience-fill patience-low';
+            } else if (userPatienceLevel <= 6) {
+                userPatienceFill.className = 'patience-fill patience-medium';
+            }
+            
+            if (userPatienceLevel <= 0) {
+                showPatienceResults('exhausted');
+            }
+        }
+        
+        function leaveNow() {
+            showPatienceResults('left');
+        }
+        
+        function showPatienceResults(type) {
+            let analysis = '';
+            
+            if (type === 'left') {
+                const timeWaited = (10 - userPatienceLevel);
+                analysis = `You left after ${timeWaited} seconds of waiting. This puts you in the ${
+                    timeWaited <= 3 ? 'impatient' : timeWaited <= 6 ? 'average' : 'very patient'
+                } user category. ${
+                    timeWaited <= 3 ? '53% of users behave like you on mobile.' : 
+                    timeWaited <= 6 ? 'You represent typical user behavior.' :
+                    'You\'re more patient than 80% of users!'
+                }`;
+            } else {
+                analysis = `You waited the full 10 seconds! You're among the most patient 10% of users. However, ${waitClicks > 5 ? 'your multiple clicks show frustration - real users would have left' : 'this level of patience is rare in real-world scenarios'}.`;
+            }
+            
+            patienceAnalysis.textContent = analysis;
+            patienceResults.style.display = 'block';
+        }
+        
+        // Initialize image loading simulation
+        setTimeout(simulateImageLoading, 1000);
+        
+        // Auto-run progressive loading demo every 10 seconds
+        setInterval(() => {
+            if (!progressiveActive) {
+                startProgressiveLoading();
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Hierarchy Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .controls {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .pattern-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .pattern-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .pattern-btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+        
+        .pattern-btn.active {
+            background: #2b6cb0;
+            box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+        }
+        
+        .demo-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: #2d3748;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .demo-content {
+            padding: 2rem;
+            position: relative;
+            min-height: 400px;
+        }
+        
+        /* F-Pattern Layout */
+        .f-pattern .demo-content {
+            display: grid;
+            grid-template-areas: 
+                "headline headline headline"
+                "subhead subhead sidebar"
+                "content content sidebar"
+                "content content sidebar";
+            grid-template-columns: 1fr 1fr 200px;
+            gap: 1rem;
+        }
+        
+        .f-pattern .headline {
+            grid-area: headline;
+            background: #fed7d7;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        
+        .f-pattern .subhead {
+            grid-area: subhead;
+            background: #fbb6ce;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .f-pattern .content {
+            grid-area: content;
+            background: #fce7f3;
+            padding: 1.5rem;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        
+        .f-pattern .sidebar {
+            grid-area: sidebar;
+            background: #e9d8fd;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        /* Z-Pattern Layout */
+        .z-pattern .demo-content {
+            display: grid;
+            grid-template-areas: 
+                "logo nav cta"
+                "hero hero hero"
+                "feature1 feature2 feature3"
+                "footer-cta footer-cta footer-cta";
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 1rem;
+        }
+        
+        .z-pattern .logo {
+            grid-area: logo;
+            background: #bee3f8;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .z-pattern .nav {
+            grid-area: nav;
+            background: #c6f6d5;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .z-pattern .cta {
+            grid-area: cta;
+            background: #fbd38d;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .z-pattern .hero {
+            grid-area: hero;
+            background: #d6f5d6;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .z-pattern .feature1 { grid-area: feature1; background: #fbb6ce; }
+        .z-pattern .feature2 { grid-area: feature2; background: #c6f6d5; }
+        .z-pattern .feature3 { grid-area: feature3; background: #fbd38d; }
+        
+        .z-pattern .feature1,
+        .z-pattern .feature2,
+        .z-pattern .feature3 {
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .z-pattern .footer-cta {
+            grid-area: footer-cta;
+            background: #feb2b2;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* Cultural Pattern (RTL) */
+        .rtl-pattern .demo-content {
+            direction: rtl;
+            display: grid;
+            grid-template-areas: 
+                "headline headline headline"
+                "sidebar subhead subhead"
+                "sidebar content content"
+                "sidebar content content";
+            grid-template-columns: 200px 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .rtl-pattern .headline {
+            grid-area: headline;
+            background: #fed7d7;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        
+        .rtl-pattern .subhead {
+            grid-area: subhead;
+            background: #fbb6ce;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .rtl-pattern .content {
+            grid-area: content;
+            background: #fce7f3;
+            padding: 1.5rem;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        
+        .rtl-pattern .sidebar {
+            grid-area: sidebar;
+            background: #e9d8fd;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        /* Eye tracking overlay */
+        .eye-tracking {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .eye-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 0, 0, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            animation: eyeMove 0.5s ease-in-out forwards;
+        }
+        
+        .eye-line {
+            position: absolute;
+            height: 2px;
+            background: rgba(255, 0, 0, 0.6);
+            opacity: 0;
+            animation: lineGrow 1s ease-in-out forwards;
+        }
+        
+        @keyframes eyeMove {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.5); }
+            100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        @keyframes lineGrow {
+            0% { width: 0; opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { width: 100%; opacity: 0.4; }
+        }
+        
+        .experiment-section {
+            background: #e6fffa;
+            border: 2px solid #4fd1c7;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .experiment-section h3 {
+            color: #234e52;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .layout-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0 2rem 0;
+        }
+        
+        .layout-btn {
+            background: white;
+            border: 2px solid #4fd1c7;
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .layout-btn:hover {
+            background: #f0fdfa;
+            transform: translateY(-2px);
+        }
+        
+        .layout-btn.active {
+            background: #4fd1c7;
+            color: white;
+        }
+        
+        .canvas-container {
+            background: white;
+            border: 2px dashed #4fd1c7;
+            border-radius: 8px;
+            height: 450px;
+            position: relative;
+            margin: 1rem 0;
+            cursor: crosshair;
+            overflow: visible;
+        }
+        
+        .canvas-instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #718096;
+            text-align: center;
+            pointer-events: none;
+            font-size: 1.1em;
+        }
+        
+        /* Layout Templates */
+        .layout-template {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        
+        /* Override for grid layouts */
+        .layout-template.layout-grid {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            pointer-events: auto !important;
+        }
+        
+        .layout-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        /* Simple Grid Layout Base */
+        .layout-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            grid-template-rows: 1fr 1fr !important;
+            gap: 20px !important;
+            padding: 30px !important;
+            height: 400px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        
+        .grid-box {
+            background: #f8f9fa;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            min-height: 80px !important;
+            width: auto !important;
+            height: auto !important;
+        }
+        
+        .layout-grid .grid-box.empty {
+            background: transparent !important;
+            border: 2px dashed #cbd5e0 !important;
+            color: #a0aec0 !important;
+        }
+        
+        .layout-grid .grid-box.important {
+            background: #fed7d7 !important;
+            border: 2px solid #e53e3e !important;
+            color: #c53030 !important;
+            font-weight: bold !important;
+        }
+        
+        .layout-grid .grid-box.alert {
+            background: linear-gradient(135deg, #feb2b2, #fed7d7) !important;
+            border: 3px solid #e53e3e !important;
+            color: #742a2a !important;
+            font-weight: bold !important;
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3) !important;
+            animation: pulse 2s infinite !important;
+        }
+        
+        .layout-grid .grid-box.emoji-alert {
+            background: #fef5e7 !important;
+            border: 3px solid #f6ad55 !important;
+            color: #c05621 !important;
+            font-size: 36px !important;
+            box-shadow: 0 4px 12px rgba(246, 173, 85, 0.3) !important;
+            animation: bounce 2s infinite !important;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-5px); }
+            60% { transform: translateY(-3px); }
+        }
+        
+        .click-number {
+            position: absolute;
+            background: #4299e1;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+        }
+        
+        .reset-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 1rem 0;
+        }
+        
+        .stats-display {
+            background: #2d3748;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #68d391;
+        }
+        
+        @media (max-width: 768px) {
+            .demo-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .f-pattern .demo-content,
+            .rtl-pattern .demo-content {
+                grid-template-areas: 
+                    "headline"
+                    "subhead"
+                    "content"
+                    "sidebar";
+                grid-template-columns: 1fr;
+            }
+            
+            .z-pattern .demo-content {
+                grid-template-areas: 
+                    "logo"
+                    "nav"
+                    "cta"
+                    "hero"
+                    "feature1"
+                    "feature2"
+                    "feature3"
+                    "footer-cta";
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Visual Hierarchy Interactive Demo</h1>
+        <p>Experiment with different reading patterns and see how users scan content</p>
+    </div>
+    
+    <div class="container">
+        <div class="controls">
+            <h2>Choose a Reading Pattern to Explore</h2>
+            <div class="pattern-buttons">
+                <button class="pattern-btn active" data-pattern="f-pattern">F-Pattern (Text Heavy)</button>
+                <button class="pattern-btn" data-pattern="z-pattern">Z-Pattern (Simple Layout)</button>
+                <button class="pattern-btn" data-pattern="rtl-pattern">RTL Pattern (Arabic/Hebrew)</button>
+            </div>
+            <p>Click the buttons above to see how different cultures and content types affect eye movement patterns</p>
+        </div>
+        
+        <div class="demo-area">
+            <div class="demo-section f-pattern">
+                <div class="section-title">F-Pattern Layout</div>
+                <div class="demo-content">
+                    <div class="eye-tracking"></div>
+                    <div class="headline">Main Headline - First Horizontal Scan</div>
+                    <div class="subhead">Subheadline - Second Horizontal Scan (Shorter)</div>
+                    <div class="content">
+                        This is the main content area where users will scan vertically down the left side. 
+                        Notice how the F-pattern works: users read the headline horizontally, 
+                        then the subheadline (shorter horizontal movement), 
+                        then scan down the left side vertically. 
+                        This is the most common pattern for text-heavy pages like news articles or blog posts.
+                        
+                        The key insight is that users don't read everything - they scan for keywords 
+                        and decide whether to engage deeper based on what catches their attention 
+                        in the first 50 milliseconds.
+                    </div>
+                    <div class="sidebar">
+                        Sidebar Content
+                        <br><br>
+                        • Links
+                        <br>• Related
+                        <br>• Ads
+                        <br>• Navigation
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-section z-pattern" style="display: none;">
+                <div class="section-title">Z-Pattern Layout</div>
+                <div class="demo-content">
+                    <div class="eye-tracking"></div>
+                    <div class="logo">LOGO</div>
+                    <div class="nav">Navigation Menu</div>
+                    <div class="cta">CTA Button</div>
+                    <div class="hero">Hero Section - Main Message</div>
+                    <div class="feature1">Feature 1</div>
+                    <div class="feature2">Feature 2</div>
+                    <div class="feature3">Feature 3</div>
+                    <div class="footer-cta">Final Call to Action</div>
+                </div>
+            </div>
+            
+            <div class="demo-section rtl-pattern" style="display: none;">
+                <div class="section-title">RTL (Right-to-Left) Pattern</div>
+                <div class="demo-content">
+                    <div class="eye-tracking"></div>
+                    <div class="headline">العنوان الرئيسي - المسح الأفقي الأول</div>
+                    <div class="subhead">العنوان الفرعي - المسح الأفقي الثاني</div>
+                    <div class="content">
+                        في اللغات التي تُكتب من اليمين إلى اليسار مثل العربية والعبرية، 
+                        يتغير نمط حركة العين. يبدأ المستخدمون من الجانب الأيمن 
+                        ويتحركون نحو اليسار. هذا يعني أن التصميمات يجب أن تُعكس 
+                        لتناسب هذا النمط الطبيعي للقراءة.
+                        
+                        لاحظ كيف أن الشريط الجانبي الآن على اليسار، 
+                        والمحتوى الرئيسي يبدأ من اليمين. هذا التكيف الثقافي 
+                        ضروري لتحسين تجربة المستخدم في المناطق التي تستخدم 
+                        الكتابة من اليمين إلى اليسار.
+                    </div>
+                    <div class="sidebar">
+                        محتوى الشريط
+                        <br><br>
+                        • روابط
+                        <br>• محتوى ذي صلة  
+                        <br>• إعلانات
+                        <br>• التنقل
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="experiment-section">
+            <h3>🎯 Your Turn: Eye Movement Experiment</h3>
+            <p style="text-align: center; margin-bottom: 1rem;">
+                Choose a layout below, then click where your eyes naturally go first, second, third... Let's discover your personal scanning pattern!
+            </p>
+            
+            <div class="layout-selector">
+                <button class="layout-btn active" data-layout="empty">
+                    📝 Empty Canvas<br>
+                    <small>Choose another layout</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-basic">
+                    🔲 Grid Basic<br>
+                    <small>4 equal boxes</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-important">
+                    ⭐ Grid + Important<br>
+                    <small>One says "Important!"</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-alert">
+                    🚨 Grid + Alert UI<br>
+                    <small>Important with styling</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-emoji">
+                    ⚠️ Grid + Emoji<br>
+                    <small>Emoji instead of text</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-missing-corners">
+                    🔳 Missing Corners<br>
+                    <small>Top-left & bottom-right empty</small>
+                </button>
+                <button class="layout-btn" data-layout="grid-missing-left">
+                    ◨ Missing Left<br>
+                    <small>Top-left & bottom-left empty</small>
+                </button>
+            </div>
+            
+            <div class="canvas-container" id="canvas">
+                <!-- Layout 1: Empty Layout Template -->
+                <div class="layout-template layout-empty" id="template-empty" style="display: none;">
+                    <div class="canvas-instructions" id="canvasInstructions">
+                        Choose a layout above, then click where your eyes naturally look first...
+                    </div>
+                </div>
+                
+                <!-- Layout 2: Basic Grid - 4 Equal Boxes -->
+                <div class="layout-template layout-grid" id="template-grid-basic" style="display: none;">
+                    <div class="grid-box">Top Left</div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box">Bottom Left</div>
+                    <div class="grid-box">Bottom Right</div>
+                </div>
+                
+                <!-- Layout 3: Grid with "Important!" -->
+                <div class="layout-template layout-grid" id="template-grid-important" style="display: none;">
+                    <div class="grid-box">Top Left</div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box">Bottom Left</div>
+                    <div class="grid-box" style="font-weight: bold !important;">Important!</div>
+                </div>
+                
+                <!-- Layout 4: Grid with Alert UI -->
+                <div class="layout-template layout-grid" id="template-grid-alert" style="display: none;">
+                    <div class="grid-box">Top Left</div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box">Bottom Left</div>
+                    <div class="grid-box" style="background: linear-gradient(135deg, #feb2b2, #fed7d7) !important; border: 3px solid #e53e3e !important; color: #742a2a !important; font-weight: bold !important; box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3) !important; animation: pulse 2s infinite !important;">Important!</div>
+                </div>
+                
+                <!-- Layout 5: Grid with Emoji Alert -->
+                <div class="layout-template layout-grid" id="template-grid-emoji" style="display: none;">
+                    <div class="grid-box">Top Left</div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box">Bottom Left</div>
+                    <div class="grid-box" style="background: #fef5e7 !important; border: 3px solid #f6ad55 !important; color: #c05621 !important; font-size: 36px !important; box-shadow: 0 4px 12px rgba(246, 173, 85, 0.3) !important; animation: bounce 2s infinite !important;">⚠️</div>
+                </div>
+                
+                <!-- Layout 6: Missing Corners (top-left & bottom-right empty) -->
+                <div class="layout-template layout-grid" id="template-grid-missing-corners" style="display: none;">
+                    <div class="grid-box" style="background: transparent !important; border: 2px dashed #cbd5e0 !important; color: #a0aec0 !important;"></div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box">Bottom Left</div>
+                    <div class="grid-box" style="background: transparent !important; border: 2px dashed #cbd5e0 !important; color: #a0aec0 !important;"></div>
+                </div>
+                
+                <!-- Layout 7: Missing Left (top-left & bottom-left empty) -->
+                <div class="layout-template layout-grid" id="template-grid-missing-left" style="display: none;">
+                    <div class="grid-box" style="background: transparent !important; border: 2px dashed #cbd5e0 !important; color: #a0aec0 !important;"></div>
+                    <div class="grid-box">Top Right</div>
+                    <div class="grid-box" style="background: transparent !important; border: 2px dashed #cbd5e0 !important; color: #a0aec0 !important;"></div>
+                    <div class="grid-box">Bottom Right</div>
+                </div>
+            </div>
+            <div id="pattern-analysis" style="display: none;">
+                <h4>Your Pattern Analysis:</h4>
+                <p id="analysis-text"></p>
+            </div>
+        </div>
+        
+        <div class="stats-display">
+            <h3>📊 Visual Hierarchy Impact Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">50ms</div>
+                    <div>Time to form first impression</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">94%</div>
+                    <div>First impressions based on design</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">38%</div>
+                    <div>Stop engaging due to poor layout</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8 sec</div>
+                    <div>Average attention span</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPattern = 'f-pattern';
+        let clickCount = 0;
+        let clickPositions = [];
+        
+        // Pattern switching
+        document.querySelectorAll('.pattern-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                document.querySelectorAll('.pattern-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Hide all demo sections
+                document.querySelectorAll('.demo-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected pattern
+                currentPattern = btn.dataset.pattern;
+                document.querySelector(`.${currentPattern}`).style.display = 'block';
+                
+                // Simulate eye tracking
+                setTimeout(() => simulateEyeTracking(currentPattern), 500);
+            });
+        });
+        
+        // Eye tracking simulation
+        function simulateEyeTracking(pattern) {
+            const eyeTracking = document.querySelector(`.${pattern} .eye-tracking`);
+            eyeTracking.innerHTML = ''; // Clear previous tracking
+            
+            let sequences;
+            
+            if (pattern === 'f-pattern') {
+                sequences = [
+                    {x: 20, y: 20, delay: 0},      // Top left (headline start)
+                    {x: 80, y: 20, delay: 800},    // Top right (headline end)
+                    {x: 20, y: 35, delay: 1500},   // Second line start
+                    {x: 60, y: 35, delay: 2200},   // Second line end (shorter)
+                    {x: 20, y: 50, delay: 2800},   // Vertical scan down
+                    {x: 20, y: 65, delay: 3200},   // Continue vertical
+                    {x: 20, y: 80, delay: 3600}    // Bottom left
+                ];
+            } else if (pattern === 'z-pattern') {
+                sequences = [
+                    {x: 15, y: 15, delay: 0},      // Top left (logo)
+                    {x: 85, y: 15, delay: 800},    // Top right (CTA)
+                    {x: 15, y: 85, delay: 1600},   // Diagonal to bottom left
+                    {x: 85, y: 85, delay: 2400}    // Bottom right (final CTA)
+                ];
+            } else if (pattern === 'rtl-pattern') {
+                sequences = [
+                    {x: 80, y: 20, delay: 0},      // Top right (headline start)
+                    {x: 20, y: 20, delay: 800},    // Top left (headline end)
+                    {x: 80, y: 35, delay: 1500},   // Second line start (right)
+                    {x: 40, y: 35, delay: 2200},   // Second line end (shorter)
+                    {x: 80, y: 50, delay: 2800},   // Vertical scan down (right side)
+                    {x: 80, y: 65, delay: 3200},   // Continue vertical
+                    {x: 80, y: 80, delay: 3600}    // Bottom right
+                ];
+            }
+            
+            sequences.forEach((seq, index) => {
+                setTimeout(() => {
+                    const dot = document.createElement('div');
+                    dot.className = 'eye-dot';
+                    dot.style.left = seq.x + '%';
+                    dot.style.top = seq.y + '%';
+                    eyeTracking.appendChild(dot);
+                    
+                    // Add connecting lines
+                    if (index > 0) {
+                        const prevSeq = sequences[index - 1];
+                        const line = document.createElement('div');
+                        line.className = 'eye-line';
+                        line.style.left = prevSeq.x + '%';
+                        line.style.top = prevSeq.y + '%';
+                        
+                        const angle = Math.atan2(seq.y - prevSeq.y, seq.x - prevSeq.x);
+                        line.style.transform = `rotate(${angle}rad)`;
+                        line.style.transformOrigin = '0 50%';
+                        
+                        eyeTracking.appendChild(line);
+                    }
+                }, seq.delay);
+            });
+        }
+        
+        // Layout switching for canvas experiment
+        document.querySelectorAll('.layout-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Hide all layout templates
+                document.querySelectorAll('.layout-template').forEach(template => {
+                    template.style.display = 'none';
+                    template.style.visibility = 'hidden';
+                });
+                
+                // Show selected layout
+                const selectedLayout = btn.dataset.layout;
+                const selectedTemplate = document.getElementById(`template-${selectedLayout}`);
+                if (selectedTemplate) {
+                    selectedTemplate.style.display = 'block';
+                    selectedTemplate.style.visibility = 'visible';
+                }
+                
+                // Reset experiment
+                resetCanvas();
+                
+                // Update instructions
+                const instructions = document.getElementById('canvasInstructions');
+                if (selectedLayout === 'empty') {
+                    instructions.textContent = 'Click where your eyes naturally look first...';
+                } else {
+                    instructions.textContent = 'Click where your eyes go first on this layout...';
+                }
+            });
+        });
+
+        // Canvas experiment
+        document.getElementById('canvas').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            clickCount++;
+            clickPositions.push({x, y, order: clickCount});
+            
+            const clickNumber = document.createElement('div');
+            clickNumber.className = 'click-number';
+            clickNumber.textContent = clickCount;
+            clickNumber.style.left = x + 'px';
+            clickNumber.style.top = y + 'px';
+            
+            this.appendChild(clickNumber);
+            
+            if (clickCount >= 3) {
+                analyzePattern();
+            }
+        });
+        
+        function resetCanvas() {
+            clickCount = 0;
+            clickPositions = [];
+            
+            // Remove all click numbers
+            document.querySelectorAll('.click-number').forEach(click => click.remove());
+            
+            // Hide pattern analysis
+            document.getElementById('pattern-analysis').style.display = 'none';
+            
+            // Get current active layout
+            const activeBtn = document.querySelector('.layout-btn.active');
+            const currentLayout = activeBtn ? activeBtn.dataset.layout : 'empty';
+            
+            // Update instructions based on current layout
+            const instructions = document.getElementById('canvasInstructions');
+            if (currentLayout === 'empty') {
+                instructions.innerHTML = 'Choose a layout above, then click where your eyes naturally look first...';
+            } else {
+                instructions.innerHTML = 'Click where your eyes go first on this layout...';
+            }
+        }
+        
+        function analyzePattern() {
+            const analysis = document.getElementById('pattern-analysis');
+            const analysisText = document.getElementById('analysis-text');
+            
+            // Simple pattern analysis
+            const firstClick = clickPositions[0];
+            const lastClick = clickPositions[clickPositions.length - 1];
+            
+            let patternType = '';
+            if (firstClick.x < 100 && firstClick.y < 100) {
+                if (lastClick.x > firstClick.x && lastClick.y > firstClick.y) {
+                    patternType = 'Z-Pattern - You started top-left and moved diagonally!';
+                } else {
+                    patternType = 'F-Pattern - You started top-left and scanned downward!';
+                }
+            } else if (firstClick.x > 200) {
+                patternType = 'RTL Pattern - You started from the right side!';
+            } else {
+                patternType = 'Custom Pattern - You have a unique scanning style!';
+            }
+            
+            analysisText.textContent = patternType + ' This shows how natural reading patterns influence where we look first on websites.';
+            analysis.style.display = 'block';
+        }
+        
+        // Initialize with F-pattern
+        setTimeout(() => simulateEyeTracking('f-pattern'), 1000);
+        
+        // Initialize with empty canvas visible
+        document.addEventListener('DOMContentLoaded', function() {
+            // First hide ALL templates to ensure clean start
+            document.querySelectorAll('.layout-template').forEach(template => {
+                template.style.display = 'none';
+                template.style.visibility = 'hidden';
+            });
+            
+            // Then show only the empty template
+            const emptyTemplate = document.getElementById('template-empty');
+            emptyTemplate.style.display = 'block';
+            emptyTemplate.style.visibility = 'visible';
+        });
+    </script>
+</body>
+</html>

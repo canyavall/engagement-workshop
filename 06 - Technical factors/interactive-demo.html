@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Engagement Factors - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: #2d3748;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-content {
+            padding: 2rem;
+        }
+        
+        /* PWA Demo Styles */
+        .pwa-simulator {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .phone-mockup {
+            background: #1a202c;
+            border-radius: 25px;
+            padding: 20px;
+            margin: 2rem auto;
+            max-width: 300px;
+            position: relative;
+        }
+        
+        .phone-screen {
+            background: white;
+            border-radius: 20px;
+            min-height: 500px;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pwa-app {
+            display: none;
+            text-align: center;
+        }
+        
+        .pwa-app.active {
+            display: block;
+        }
+        
+        .pwa-toolbar {
+            background: #4299e1;
+            color: white;
+            padding: 1rem;
+            margin: -1rem -1rem 1rem;
+            border-radius: 20px 20px 0 0;
+            font-weight: 600;
+        }
+        
+        .install-prompt {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .install-btn {
+            background: #38b2ac;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0.5rem;
+        }
+        
+        .install-btn:hover {
+            background: #319795;
+            transform: translateY(-1px);
+        }
+        
+        .pwa-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .pwa-feature {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .pwa-feature:hover {
+            border-color: #4299e1;
+            transform: translateY(-2px);
+        }
+        
+        .pwa-feature.active {
+            border-color: #38a169;
+            background: #f0fff4;
+        }
+        
+        .offline-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e53e3e;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .offline-indicator.online {
+            background: #38a169;
+        }
+        
+        /* Push Notification Styles */
+        .notification-demo {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .notification-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .notification-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .notification-good {
+            border-left: 4px solid #38a169;
+        }
+        
+        .notification-bad {
+            border-left: 4px solid #e53e3e;
+        }
+        
+        .notification-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .notification-good .notification-icon {
+            background: #c6f6d5;
+            color: #38a169;
+        }
+        
+        .notification-bad .notification-icon {
+            background: #fed7d7;
+            color: #e53e3e;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .notification-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+        
+        .notification-content {
+            color: #4a5568;
+            margin: 0.5rem 0;
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .notification-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-btn.primary {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .notification-btn.secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .notification-btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        /* Offline Demo Styles */
+        .offline-demo {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .connectivity-simulator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .connection-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .connection-btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+        
+        .connection-btn.active {
+            background: #38a169;
+        }
+        
+        .connection-btn.offline {
+            background: #e53e3e;
+        }
+        
+        .offline-content {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            min-height: 200px;
+            position: relative;
+        }
+        
+        .offline-message {
+            text-align: center;
+            padding: 3rem;
+            color: #718096;
+            display: none;
+        }
+        
+        .offline-message.show {
+            display: block;
+        }
+        
+        .cached-content {
+            display: block;
+        }
+        
+        .cached-content.hide {
+            display: none;
+        }
+        
+        /* Statistics Display */
+        .stats-display {
+            background: #2d3748;
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #68d391;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+        
+        /* Case Studies */
+        .case-studies {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .case-study {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .case-study:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .case-study-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .case-study-logo.twitter {
+            background: #1da1f2;
+        }
+        
+        .case-study-logo.pinterest {
+            background: #bd081c;
+        }
+        
+        .case-study-logo.starbucks {
+            background: #00704a;
+        }
+        
+        .case-study-logo.spotify {
+            background: #1db954;
+        }
+        
+        .case-study-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        
+        .case-study-metric {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+        
+        .case-study-metric strong {
+            color: #38a169;
+            font-size: 1.1rem;
+        }
+        
+        /* Permission Demo */
+        .permission-demo {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .permission-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .permission-example {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .permission-example.bad {
+            border: 2px solid #fed7d7;
+        }
+        
+        .permission-example.good {
+            border: 2px solid #c6f6d5;
+        }
+        
+        .permission-header {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .permission-header.bad {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .permission-header.good {
+            background: #c6f6d5;
+            color: #38a169;
+        }
+        
+        .permission-modal {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .permission-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .permission-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .permission-btn.allow {
+            background: #38a169;
+            color: white;
+            border-color: #38a169;
+        }
+        
+        .permission-btn.deny {
+            background: #e53e3e;
+            color: white;
+            border-color: #e53e3e;
+        }
+        
+        @media (max-width: 768px) {
+            .permission-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .pwa-features {
+                grid-template-columns: 1fr;
+            }
+            
+            .notification-examples {
+                grid-template-columns: 1fr;
+            }
+            
+            .connectivity-simulator {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Technical Engagement Factors</h1>
+        <p>Discover how modern web technologies boost user engagement</p>
+    </div>
+
+    <div class="container">
+        <!-- PWA Experience Demo -->
+        <div class="demo-section">
+            <div class="section-title">📱 Progressive Web App Experience</div>
+            <div class="section-content">
+                <p>Experience how PWAs provide app-like functionality directly in the browser:</p>
+                
+                <div class="pwa-simulator">
+                    <div class="phone-mockup">
+                        <div class="phone-screen">
+                            <div class="offline-indicator online" id="pwaConnection">Online</div>
+                            
+                            <div class="pwa-app active" id="pwaWebsite">
+                                <div class="pwa-toolbar">🌐 Regular Website</div>
+                                <h3>Welcome to Our Site</h3>
+                                <p>This is a traditional website experience.</p>
+                                
+                                <div class="install-prompt">
+                                    <p>💡 Install this app for a better experience!</p>
+                                    <button class="install-btn" onclick="installPWA()">Add to Home Screen</button>
+                                </div>
+                            </div>
+                            
+                            <div class="pwa-app" id="pwaInstalled">
+                                <div class="pwa-toolbar">📱 Installed PWA</div>
+                                <h3>🎉 Now Installed!</h3>
+                                <p>Full-screen, app-like experience with no browser UI.</p>
+                                
+                                <div class="pwa-features">
+                                    <div class="pwa-feature active">
+                                        <div style="font-size: 2rem;">📴</div>
+                                        <div>Works Offline</div>
+                                    </div>
+                                    <div class="pwa-feature active">
+                                        <div style="font-size: 2rem;">🔔</div>
+                                        <div>Push Notifications</div>
+                                    </div>
+                                    <div class="pwa-feature active">
+                                        <div style="font-size: 2rem;">⚡</div>
+                                        <div>Fast Loading</div>
+                                    </div>
+                                    <div class="pwa-feature active">
+                                        <div style="font-size: 2rem;">📱</div>
+                                        <div>Native Feel</div>
+                                    </div>
+                                </div>
+                                
+                                <button class="install-btn" onclick="testOffline()" style="background: #e53e3e;">
+                                    Test Offline Mode
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button class="install-btn" onclick="resetPWADemo()" style="background: #718096;">
+                            Reset Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Push Notification Strategy -->
+        <div class="demo-section">
+            <div class="section-title">🔔 Push Notification Strategy</div>
+            <div class="section-content">
+                <p>Compare effective vs ineffective push notification strategies:</p>
+                
+                <div class="notification-demo">
+                    <div class="notification-examples">
+                        <div class="notification-card notification-bad">
+                            <div style="position: absolute; top: 1rem; right: 1rem; color: #e53e3e; font-weight: bold;">❌ BAD</div>
+                            <div class="notification-header">
+                                <div class="notification-icon">🛍️</div>
+                                <div>
+                                    <div class="notification-title">ShopApp</div>
+                                    <div class="notification-time">2:47 AM</div>
+                                </div>
+                            </div>
+                            <div class="notification-content">
+                                🔥 MEGA SALE! 70% OFF EVERYTHING! BUY NOW OR REGRET FOREVER! Limited time offer expires soon!!!
+                            </div>
+                            <div class="notification-actions">
+                                <button class="notification-btn primary">Buy Now!</button>
+                                <button class="notification-btn secondary">Maybe Later</button>
+                            </div>
+                            <div style="margin-top: 1rem; font-size: 0.9rem; color: #e53e3e;">
+                                <strong>Why it's bad:</strong> Generic spam, poor timing (2 AM), too pushy, creates urgency stress
+                            </div>
+                        </div>
+                        
+                        <div class="notification-card notification-good">
+                            <div style="position: absolute; top: 1rem; right: 1rem; color: #38a169; font-weight: bold;">✅ GOOD</div>
+                            <div class="notification-header">
+                                <div class="notification-icon">📚</div>
+                                <div>
+                                    <div class="notification-title">ReadingApp</div>
+                                    <div class="notification-time">7:30 PM</div>
+                                </div>
+                            </div>
+                            <div class="notification-content">
+                                Your book "The Design of Everyday Things" has 2 chapters left. Continue reading during your usual evening session?
+                            </div>
+                            <div class="notification-actions">
+                                <button class="notification-btn primary">Continue Reading</button>
+                                <button class="notification-btn secondary">Not Tonight</button>
+                            </div>
+                            <div style="margin-top: 1rem; font-size: 0.9rem; color: #38a169;">
+                                <strong>Why it's good:</strong> Personalized content, perfect timing, helpful reminder, respectful tone
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e6fffa; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                        <h4 style="color: #319795; margin-bottom: 1rem;">💡 Best Practices for Push Notifications:</h4>
+                        <ul style="color: #4a5568; line-height: 1.8;">
+                            <li><strong>Personalization:</strong> Use user behavior and preferences</li>
+                            <li><strong>Perfect Timing:</strong> Send during user's active hours</li>
+                            <li><strong>Clear Value:</strong> Show immediate benefit to the user</li>
+                            <li><strong>Easy Opt-out:</strong> Respect user choices instantly</li>
+                            <li><strong>Frequency Control:</strong> Quality over quantity</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offline Functionality -->
+        <div class="demo-section">
+            <div class="section-title">📶 Offline Functionality Showcase</div>
+            <div class="section-content">
+                <p>Simulate different connection states to see how offline functionality works:</p>
+                
+                <div class="offline-demo">
+                    <div class="connectivity-simulator">
+                        <button class="connection-btn active" onclick="setConnection('online')" id="onlineBtn">
+                            📶 Online
+                        </button>
+                        <button class="connection-btn" onclick="setConnection('slow')" id="slowBtn">
+                            🐌 Slow 3G
+                        </button>
+                        <button class="connection-btn" onclick="setConnection('offline')" id="offlineBtn">
+                            📵 Offline
+                        </button>
+                    </div>
+                    
+                    <div class="offline-content" id="contentArea">
+                        <div class="cached-content" id="cachedContent">
+                            <h3>📰 Latest Articles (Cached)</h3>
+                            <div style="border-bottom: 1px solid #e2e8f0; padding: 1rem 0;">
+                                <h4>How PWAs Improve User Engagement</h4>
+                                <p style="color: #718096; margin: 0.5rem 0;">Published 2 hours ago</p>
+                                <p>Progressive Web Apps combine the best of web and mobile apps, providing users with fast, engaging experiences...</p>
+                            </div>
+                            <div style="border-bottom: 1px solid #e2e8f0; padding: 1rem 0;">
+                                <h4>Push Notification Best Practices</h4>
+                                <p style="color: #718096; margin: 0.5rem 0;">Published 5 hours ago</p>
+                                <p>Effective push notifications are personalized, timely, and provide clear value to users. Here's how to get them right...</p>
+                            </div>
+                            <div style="padding: 1rem 0;">
+                                <h4>Offline-First Design Principles</h4>
+                                <p style="color: #718096; margin: 0.5rem 0;">Published 1 day ago</p>
+                                <p>Designing for offline-first ensures your app works regardless of connection quality, improving user satisfaction...</p>
+                            </div>
+                            
+                            <div style="background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                                <div style="color: #38a169; font-weight: 600; margin-bottom: 0.5rem;">✅ Cached Content Available</div>
+                                <div style="color: #4a5568; font-size: 0.9rem;">This content is stored locally and accessible even without internet connection.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="offline-message" id="offlineMessage">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📵</div>
+                            <h3>You're Offline</h3>
+                            <p style="margin: 1rem 0; color: #718096;">
+                                No internet connection detected, but you can still access cached content above.
+                            </p>
+                            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                                <div style="color: #856404; font-weight: 600;">🔄 Background Sync Active</div>
+                                <div style="color: #856404; font-size: 0.9rem;">Any actions you take will be synced when connection returns.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-World Success Stories -->
+        <div class="demo-section">
+            <div class="section-title">📊 Real-World Success Stories</div>
+            <div class="section-content">
+                <p>See how major companies improved engagement with modern web technologies:</p>
+                
+                <div class="case-studies">
+                    <div class="case-study">
+                        <div class="case-study-logo twitter">T</div>
+                        <div class="case-study-title">Twitter Lite</div>
+                        <p style="color: #718096; margin-bottom: 1rem;">
+                            PWA implementation focused on performance and offline functionality for emerging markets.
+                        </p>
+                        <div class="case-study-metric">
+                            <strong>+65%</strong><br>Pages per session
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>+20%</strong><br>Time on site
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>-20%</strong><br>Bounce rate
+                        </div>
+                    </div>
+                    
+                    <div class="case-study">
+                        <div class="case-study-logo pinterest">P</div>
+                        <div class="case-study-title">Pinterest PWA</div>
+                        <p style="color: #718096; margin-bottom: 1rem;">
+                            Rebuilt mobile web experience as PWA with focus on performance and engagement.
+                        </p>
+                        <div class="case-study-metric">
+                            <strong>+60%</strong><br>User engagement
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>+44%</strong><br>Ad revenue
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>+50%</strong><br>Monthly active users
+                        </div>
+                    </div>
+                    
+                    <div class="case-study">
+                        <div class="case-study-logo starbucks">S</div>
+                        <div class="case-study-title">Starbucks PWA</div>
+                        <p style="color: #718096; margin-bottom: 1rem;">
+                            Order-ahead PWA with offline functionality and push notifications.
+                        </p>
+                        <div class="case-study-metric">
+                            <strong>2x</strong><br>Daily active users
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>+23%</strong><br>Order completion
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>99.84%</strong><br>Reliability score
+                        </div>
+                    </div>
+                    
+                    <div class="case-study">
+                        <div class="case-study-logo spotify">S</div>
+                        <div class="case-study-title">Spotify Offline</div>
+                        <p style="color: #718096; margin-bottom: 1rem;">
+                            Offline playlists and smart caching strategy for uninterrupted listening.
+                        </p>
+                        <div class="case-study-metric">
+                            <strong>+40%</strong><br>Daily active users
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>+25%</strong><br>Session duration
+                        </div>
+                        <div class="case-study-metric">
+                            <strong>85%</strong><br>Offline usage rate
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy & User Control -->
+        <div class="demo-section">
+            <div class="section-title">🔒 Privacy & User Control</div>
+            <div class="section-content">
+                <p>Compare permission request strategies that build vs destroy user trust:</p>
+                
+                <div class="permission-demo">
+                    <div class="permission-comparison">
+                        <div class="permission-example bad">
+                            <div class="permission-header bad">❌ Poor Permission Strategy</div>
+                            
+                            <div class="permission-modal">
+                                <h4>Welcome! 🎉</h4>
+                                <p>To give you the best experience, we need access to:</p>
+                                <ul style="margin: 1rem 0; color: #4a5568;">
+                                    <li>📍 Your location</li>
+                                    <li>🔔 Send notifications</li>
+                                    <li>📷 Camera access</li>
+                                    <li>🎤 Microphone access</li>
+                                    <li>📱 Read your contacts</li>
+                                </ul>
+                                <div class="permission-buttons">
+                                    <button class="permission-btn allow">Allow All</button>
+                                    <button class="permission-btn deny">Deny All</button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 1rem; font-size: 0.9rem; color: #e53e3e;">
+                                <strong>Why it fails:</strong>
+                                <ul style="margin-top: 0.5rem;">
+                                    <li>Requests everything upfront</li>
+                                    <li>No explanation of why</li>
+                                    <li>All-or-nothing approach</li>
+                                    <li>Feels invasive and suspicious</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="permission-example good">
+                            <div class="permission-header good">✅ Trust-Building Strategy</div>
+                            
+                            <div class="permission-modal">
+                                <h4>📍 Location for Better Recommendations</h4>
+                                <p>We'd like to show you local events and nearby friends. Your location is never shared with others.</p>
+                                <div class="permission-buttons">
+                                    <button class="permission-btn allow">Allow Location</button>
+                                    <button class="permission-btn deny">Not Now</button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 1rem 0; padding: 1rem; background: #f0f8ff; border-radius: 6px; font-size: 0.9rem;">
+                                <div style="font-weight: 600; color: #2b6cb0; margin-bottom: 0.5rem;">🔔 Later, when user tries to follow a friend:</div>
+                                <div style="color: #4a5568;">"Get notified when Sarah posts new photos? You can turn this off anytime in settings."</div>
+                            </div>
+                            
+                            <div style="margin-top: 1rem; font-size: 0.9rem; color: #38a169;">
+                                <strong>Why it works:</strong>
+                                <ul style="margin-top: 0.5rem;">
+                                    <li>Contextual permission requests</li>
+                                    <li>Clear benefit explanation</li>
+                                    <li>Privacy reassurance</li>
+                                    <li>Easy opt-out mentioned</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Statistics -->
+        <div class="stats-display">
+            <h3>📈 Technical Features Impact Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">137%</div>
+                    <div class="stat-label">Increase in mobile conversions with PWAs</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">7x</div>
+                    <div class="stat-label">Higher click-through rates for push notifications vs email</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">42%</div>
+                    <div class="stat-label">Higher user retention with PWA features</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">23%</div>
+                    <div class="stat-label">More mobile users experience poor connectivity daily</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50%</div>
+                    <div class="stat-label">Faster repeat visits with service workers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">67%</div>
+                    <div class="stat-label">Reduction in opt-in when asking for all permissions upfront</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PWA Demo Functions
+        function installPWA() {
+            document.getElementById('pwaWebsite').classList.remove('active');
+            document.getElementById('pwaInstalled').classList.add('active');
+            
+            // Simulate installation success
+            setTimeout(() => {
+                alert('🎉 PWA Installed! Notice the app-like experience with no browser UI.');
+            }, 500);
+        }
+        
+        function testOffline() {
+            const indicator = document.getElementById('pwaConnection');
+            indicator.textContent = 'Offline';
+            indicator.classList.remove('online');
+            
+            // Show that PWA still works offline
+            setTimeout(() => {
+                alert('📴 Even offline, the PWA continues to work! Content is cached and features remain available.');
+                
+                // Restore online after demo
+                setTimeout(() => {
+                    indicator.textContent = 'Online';
+                    indicator.classList.add('online');
+                }, 2000);
+            }, 1000);
+        }
+        
+        function resetPWADemo() {
+            document.getElementById('pwaInstalled').classList.remove('active');
+            document.getElementById('pwaWebsite').classList.add('active');
+            
+            const indicator = document.getElementById('pwaConnection');
+            indicator.textContent = 'Online';
+            indicator.classList.add('online');
+        }
+        
+        // Offline Demo Functions
+        let currentConnection = 'online';
+        
+        function setConnection(type) {
+            currentConnection = type;
+            
+            // Update button states
+            document.querySelectorAll('.connection-btn').forEach(btn => {
+                btn.classList.remove('active', 'offline');
+            });
+            
+            const activeBtn = document.getElementById(type + 'Btn');
+            if (type === 'offline') {
+                activeBtn.classList.add('offline');
+            } else {
+                activeBtn.classList.add('active');
+            }
+            
+            // Update content display
+            const cachedContent = document.getElementById('cachedContent');
+            const offlineMessage = document.getElementById('offlineMessage');
+            
+            if (type === 'offline') {
+                cachedContent.style.opacity = '0.7';
+                offlineMessage.classList.add('show');
+            } else {
+                cachedContent.style.opacity = '1';
+                offlineMessage.classList.remove('show');
+            }
+            
+            // Show connection-specific messages
+            if (type === 'slow') {
+                setTimeout(() => {
+                    alert('🐌 Slow connection detected! PWAs cache critical content so the experience remains smooth.');
+                }, 500);
+            }
+        }
+        
+        // Initialize demos
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial connection state
+            setConnection('online');
+            
+            // Add some interactive behaviors
+            const notificationBtns = document.querySelectorAll('.notification-btn');
+            notificationBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.textContent.includes('Buy Now')) {
+                        alert('😤 Aggressive notifications like this reduce trust and increase unsubscribes!');
+                    } else if (this.textContent.includes('Continue Reading')) {
+                        alert('😊 Helpful, contextual notifications like this increase engagement by 4x!');
+                    }
+                });
+            });
+            
+            // Permission button interactions
+            const permissionBtns = document.querySelectorAll('.permission-btn');
+            permissionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const isGoodExample = this.closest('.permission-example').classList.contains('good');
+                    const isAllow = this.classList.contains('allow');
+                    
+                    if (isGoodExample && isAllow) {
+                        alert('✅ Contextual permission requests have 3x higher acceptance rates!');
+                    } else if (!isGoodExample && this.textContent === 'Allow All') {
+                        alert('❌ Requesting all permissions upfront reduces acceptance by 67%!');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

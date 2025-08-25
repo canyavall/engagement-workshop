@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Psychology Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .section-title {
+            background: #2d3748;
+            color: white;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-content {
+            padding: 2rem;
+        }
+        
+        /* CTA Button Experiment */
+        .cta-experiment {
+            text-align: center;
+        }
+        
+        .cta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .cta-option {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cta-option:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .cta-option.selected {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+        
+        .cta-button {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0.5rem 0;
+            min-width: 180px;
+        }
+        
+        .cta-red {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .cta-green {
+            background: #38a169;
+            color: white;
+        }
+        
+        .cta-blue {
+            background: #3182ce;
+            color: white;
+        }
+        
+        .cta-orange {
+            background: #dd6b20;
+            color: white;
+        }
+        
+        .cta-purple {
+            background: #805ad5;
+            color: white;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        /* Color Emotions Wheel */
+        .color-wheel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .color-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .color-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        
+        .color-red { background: linear-gradient(135deg, #e53e3e, #c53030); }
+        .color-blue { background: linear-gradient(135deg, #3182ce, #2c5282); }
+        .color-green { background: linear-gradient(135deg, #38a169, #2f855a); }
+        .color-orange { background: linear-gradient(135deg, #dd6b20, #c05621); }
+        .color-purple { background: linear-gradient(135deg, #805ad5, #6b46c1); }
+        .color-yellow { background: linear-gradient(135deg, #ecc94b, #d69e2e); color: #2d3748; }
+        .color-pink { background: linear-gradient(135deg, #ed64a6, #d53f8c); }
+        .color-teal { background: linear-gradient(135deg, #319795, #2c7a7b); }
+        
+        .color-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .color-emotions {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Contrast Checker */
+        .contrast-checker {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        
+        .contrast-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .color-picker-group {
+            text-align: center;
+        }
+        
+        .color-picker {
+            width: 100px;
+            height: 100px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            margin: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .contrast-preview {
+            padding: 3rem;
+            border-radius: 12px;
+            text-align: center;
+            margin: 2rem 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .contrast-ratio {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .ratio-display {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .ratio-pass {
+            color: #38a169;
+        }
+        
+        .ratio-fail {
+            color: #e53e3e;
+        }
+        
+        .wcag-levels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .wcag-level {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .wcag-pass {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .wcag-fail {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        /* Cultural Colors */
+        .cultural-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .cultural-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        .cultural-flag {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cultural-colors {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .cultural-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* Accessibility Simulator */
+        .accessibility-simulator {
+            margin: 2rem 0;
+        }
+        
+        .vision-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .vision-filter {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .vision-filter:hover,
+        .vision-filter.active {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+        
+        .filter-preview {
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        /* Vision filters */
+        .protanopia {
+            filter: url('#protanopia');
+        }
+        
+        .deuteranopia {
+            filter: url('#deuteranopia');
+        }
+        
+        .tritanopia {
+            filter: url('#tritanopia');
+        }
+        
+        .monochrome {
+            filter: grayscale(100%);
+        }
+        
+        .results-display {
+            background: #2d3748;
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .result-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .result-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #68d391;
+        }
+        
+        @media (max-width: 768px) {
+            .cta-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .color-wheel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .contrast-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Color Psychology Interactive Demo</h1>
+        <p>Experiment with colors and see their psychological and accessibility impact</p>
+    </div>
+    
+    <div class="container">
+        <!-- CTA Button Color Test -->
+        <div class="demo-section">
+            <div class="section-title">🎯 CTA Button Psychology Test</div>
+            <div class="section-content cta-experiment">
+                <p>Click on the button that feels most appropriate for each action. Notice how color influences your perception:</p>
+                
+                <div class="cta-grid">
+                    <div class="cta-option" data-action="subscribe">
+                        <h4>Subscribe to Newsletter</h4>
+                        <button class="cta-button cta-red">Subscribe Now</button>
+                        <button class="cta-button cta-green">Subscribe Now</button>
+                        <button class="cta-button cta-blue">Subscribe Now</button>
+                        <p><small>Which color makes you more likely to subscribe?</small></p>
+                    </div>
+                    
+                    <div class="cta-option" data-action="delete">
+                        <h4>Delete Account</h4>
+                        <button class="cta-button cta-red">Delete Account</button>
+                        <button class="cta-button cta-green">Delete Account</button>
+                        <button class="cta-button cta-blue">Delete Account</button>
+                        <p><small>Which color feels most appropriate for deletion?</small></p>
+                    </div>
+                    
+                    <div class="cta-option" data-action="buy">
+                        <h4>Buy Premium Plan</h4>
+                        <button class="cta-button cta-orange">Buy Now - $29/mo</button>
+                        <button class="cta-button cta-purple">Buy Now - $29/mo</button>
+                        <button class="cta-button cta-blue">Buy Now - $29/mo</button>
+                        <p><small>Which color makes the price feel most reasonable?</small></p>
+                    </div>
+                    
+                    <div class="cta-option" data-action="safe">
+                        <h4>Secure Checkout</h4>
+                        <button class="cta-button cta-green">Secure Checkout</button>
+                        <button class="cta-button cta-blue">Secure Checkout</button>
+                        <button class="cta-button cta-red">Secure Checkout</button>
+                        <p><small>Which color feels most trustworthy?</small></p>
+                    </div>
+                </div>
+                
+                <div id="cta-results" class="results-display" style="display: none;">
+                    <h3>Your Color Psychology Profile</h3>
+                    <div id="cta-analysis"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Color Emotions Wheel -->
+        <div class="demo-section">
+            <div class="section-title">🌈 Color Emotions Explorer</div>
+            <div class="section-content">
+                <p>Click on each color to see its psychological associations and optimal use cases:</p>
+                
+                <div class="color-wheel">
+                    <div class="color-card color-red" data-color="red">
+                        <div class="color-name">Red</div>
+                        <div class="color-emotions">Urgency • Excitement • Appetite</div>
+                    </div>
+                    <div class="color-card color-blue" data-color="blue">
+                        <div class="color-name">Blue</div>
+                        <div class="color-emotions">Trust • Security • Calm</div>
+                    </div>
+                    <div class="color-card color-green" data-color="green">
+                        <div class="color-name">Green</div>
+                        <div class="color-emotions">Growth • Safety • Money</div>
+                    </div>
+                    <div class="color-card color-orange" data-color="orange">
+                        <div class="color-name">Orange</div>
+                        <div class="color-emotions">Energy • Budget • Warmth</div>
+                    </div>
+                    <div class="color-card color-purple" data-color="purple">
+                        <div class="color-name">Purple</div>
+                        <div class="color-emotions">Luxury • Creativity • Premium</div>
+                    </div>
+                    <div class="color-card color-yellow" data-color="yellow">
+                        <div class="color-name">Yellow</div>
+                        <div class="color-emotions">Optimism • Attention • Caution</div>
+                    </div>
+                    <div class="color-card color-pink" data-color="pink">
+                        <div class="color-name">Pink</div>
+                        <div class="color-emotions">Feminine • Gentle • Playful</div>
+                    </div>
+                    <div class="color-card color-teal" data-color="teal">
+                        <div class="color-name">Teal</div>
+                        <div class="color-emotions">Balance • Calm • Sophisticated</div>
+                    </div>
+                </div>
+                
+                <div id="color-details" class="results-display" style="display: none;">
+                    <h3 id="color-name-display"></h3>
+                    <p id="color-description"></p>
+                    <div id="color-stats" class="results-grid"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contrast Checker Tool -->
+        <div class="demo-section">
+            <div class="section-title">🔍 Interactive Contrast Checker</div>
+            <div class="section-content">
+                <p>Experiment with different color combinations and see if they meet WCAG accessibility standards:</p>
+                
+                <div class="contrast-checker">
+                    <div class="contrast-controls">
+                        <div class="color-picker-group">
+                            <h4>Text Color</h4>
+                            <input type="color" id="textColor" class="color-picker" value="#000000">
+                            <p>Choose text color</p>
+                        </div>
+                        <div class="color-picker-group">
+                            <h4>Background Color</h4>
+                            <input type="color" id="bgColor" class="color-picker" value="#ffffff">
+                            <p>Choose background color</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contrast-preview" id="contrastPreview">
+                        This is sample text to test readability. 
+                        <br>How easy is this to read?
+                        <br><small>This is smaller text for testing</small>
+                    </div>
+                    
+                    <div class="contrast-ratio">
+                        <div>Contrast Ratio:</div>
+                        <div class="ratio-display" id="ratioDisplay">21:1</div>
+                        <div id="ratioStatus">Excellent</div>
+                    </div>
+                    
+                    <div class="wcag-levels">
+                        <div class="wcag-level" id="normalAA">
+                            <strong>Normal Text AA</strong><br>
+                            <span id="normalAAStatus">Pass</span><br>
+                            <small>Needs 4.5:1</small>
+                        </div>
+                        <div class="wcag-level" id="normalAAA">
+                            <strong>Normal Text AAA</strong><br>
+                            <span id="normalAAAStatus">Pass</span><br>
+                            <small>Needs 7:1</small>
+                        </div>
+                        <div class="wcag-level" id="largeAA">
+                            <strong>Large Text AA</strong><br>
+                            <span id="largeAAStatus">Pass</span><br>
+                            <small>Needs 3:1</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cultural Color Differences -->
+        <div class="demo-section">
+            <div class="section-title">🌍 Cultural Color Meanings</div>
+            <div class="section-content">
+                <p>See how the same colors mean different things across cultures:</p>
+                
+                <div class="cultural-grid">
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🇺🇸</div>
+                        <h4>Western Culture</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #e53e3e;" title="Red: Danger, Stop"></div>
+                            <div class="cultural-color" style="background: #38a169;" title="Green: Safe, Go"></div>
+                            <div class="cultural-color" style="background: #000000;" title="Black: Elegance, Death"></div>
+                            <div class="cultural-color" style="background: #ffffff;" title="White: Purity, Clean"></div>
+                        </div>
+                        <p><strong>Red:</strong> Danger, Stop<br>
+                        <strong>Green:</strong> Safe, Go<br>
+                        <strong>Black:</strong> Elegance<br>
+                        <strong>White:</strong> Purity</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🇨🇳</div>
+                        <h4>Chinese Culture</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #e53e3e;" title="Red: Luck, Prosperity"></div>
+                            <div class="cultural-color" style="background: #ffd700;" title="Yellow: Imperial, Sacred"></div>
+                            <div class="cultural-color" style="background: #ffffff;" title="White: Death, Mourning"></div>
+                            <div class="cultural-color" style="background: #38a169;" title="Green: Harmony, Growth"></div>
+                        </div>
+                        <p><strong>Red:</strong> Luck, Prosperity<br>
+                        <strong>Yellow:</strong> Imperial, Sacred<br>
+                        <strong>White:</strong> Death, Mourning<br>
+                        <strong>Green:</strong> Harmony</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🇸🇦</div>
+                        <h4>Middle Eastern</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #38a169;" title="Green: Religion, Nature"></div>
+                            <div class="cultural-color" style="background: #3182ce;" title="Blue: Protection, Spirituality"></div>
+                            <div class="cultural-color" style="background: #e53e3e;" title="Red: Luck, Joy"></div>
+                            <div class="cultural-color" style="background: #000000;" title="Black: Rebirth, Mourning"></div>
+                        </div>
+                        <p><strong>Green:</strong> Religion, Nature<br>
+                        <strong>Blue:</strong> Protection<br>
+                        <strong>Red:</strong> Luck, Joy<br>
+                        <strong>Black:</strong> Rebirth</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🇮🇳</div>
+                        <h4>Indian Culture</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #ffd700;" title="Yellow: Learning, Peace"></div>
+                            <div class="cultural-color" style="background: #e53e3e;" title="Red: Purity, Fertility"></div>
+                            <div class="cultural-color" style="background: #ff8c00;" title="Saffron: Sacred, Courage"></div>
+                            <div class="cultural-color" style="background: #38a169;" title="Green: Life, Happiness"></div>
+                        </div>
+                        <p><strong>Yellow:</strong> Learning, Peace<br>
+                        <strong>Red:</strong> Purity, Fertility<br>
+                        <strong>Saffron:</strong> Sacred<br>
+                        <strong>Green:</strong> Life, Happiness</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Color Blindness Simulator -->
+        <div class="demo-section">
+            <div class="section-title">👁️ Color Blindness Simulator</div>
+            <div class="section-content">
+                <div class="accessibility-simulator">
+                    <p>Experience how 8% of men and 0.5% of women see colors differently:</p>
+                    
+                    <div class="vision-filters">
+                        <button class="vision-filter active" data-filter="normal">Normal Vision</button>
+                        <button class="vision-filter" data-filter="protanopia">Protanopia (Red-blind)</button>
+                        <button class="vision-filter" data-filter="deuteranopia">Deuteranopia (Green-blind)</button>
+                        <button class="vision-filter" data-filter="tritanopia">Tritanopia (Blue-blind)</button>
+                        <button class="vision-filter" data-filter="monochrome">Total Color Blindness</button>
+                    </div>
+                    
+                    <div class="filter-preview" id="colorBlindPreview">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                            <div style="background: #e53e3e; padding: 2rem; border-radius: 8px; color: white;">Red Button</div>
+                            <div style="background: #38a169; padding: 2rem; border-radius: 8px; color: white;">Green Button</div>
+                            <div style="background: #3182ce; padding: 2rem; border-radius: 8px; color: white;">Blue Button</div>
+                            <div style="background: #dd6b20; padding: 2rem; border-radius: 8px; color: white;">Orange Button</div>
+                            <div style="background: #805ad5; padding: 2rem; border-radius: 8px; color: white;">Purple Button</div>
+                        </div>
+                        <p>How different do these buttons look to you now?</p>
+                        <p><small>Notice how some colors become indistinguishable</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Brand Color Psychology -->
+        <div class="demo-section">
+            <div class="section-title">🏢 Brand Color Psychology in Action</div>
+            <div class="section-content">
+                <p>See how successful companies use color psychology to drive specific behaviors and emotions:</p>
+                
+                <div class="cultural-grid">
+                    <div class="cultural-card">
+                        <div class="cultural-flag">📘</div>
+                        <h4>Facebook Blue</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #1877f2;" title="Facebook Blue"></div>
+                            <div class="cultural-color" style="background: #42a5f5;" title="Lighter Blue"></div>
+                            <div class="cultural-color" style="background: #1565c0;" title="Darker Blue"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Trust & Security<br>
+                        <strong>Result:</strong> 42% higher trust ratings<br>
+                        <strong>Use Case:</strong> Social networks, finance, healthcare</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🎬</div>
+                        <h4>Netflix Red</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #e50914;" title="Netflix Red"></div>
+                            <div class="cultural-color" style="background: #f40612;" title="Bright Red"></div>
+                            <div class="cultural-color" style="background: #b20710;" title="Dark Red"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Excitement & Urgency<br>
+                        <strong>Result:</strong> 23% more engagement<br>
+                        <strong>Use Case:</strong> Entertainment, sales, urgent actions</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🎵</div>
+                        <h4>Spotify Green</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #1db954;" title="Spotify Green"></div>
+                            <div class="cultural-color" style="background: #1ed760;" title="Bright Green"></div>
+                            <div class="cultural-color" style="background: #169c46;" title="Dark Green"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Growth & Freshness<br>
+                        <strong>Result:</strong> 18% increase in brand loyalty<br>
+                        <strong>Use Case:</strong> Music, nature, positive actions</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🟠</div>
+                        <h4>Amazon Orange</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #ff9900;" title="Amazon Orange"></div>
+                            <div class="cultural-color" style="background: #ffb84d;" title="Light Orange"></div>
+                            <div class="cultural-color" style="background: #cc7700;" title="Dark Orange"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Enthusiasm & Budget-Friendly<br>
+                        <strong>Result:</strong> 32% more clicks on CTAs<br>
+                        <strong>Use Case:</strong> E-commerce, deals, approachable brands</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🍎</div>
+                        <h4>Apple Minimalism</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: #000000;" title="Apple Black"></div>
+                            <div class="cultural-color" style="background: #ffffff; border: 1px solid #ccc;" title="Apple White"></div>
+                            <div class="cultural-color" style="background: #f5f5f7;" title="Apple Gray"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Premium & Simplicity<br>
+                        <strong>Result:</strong> 52% higher perceived value<br>
+                        <strong>Use Case:</strong> Luxury, premium products, minimalism</p>
+                    </div>
+                    
+                    <div class="cultural-card">
+                        <div class="cultural-flag">🦄</div>
+                        <h4>Instagram Gradient</h4>
+                        <div class="cultural-colors">
+                            <div class="cultural-color" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);" title="Instagram Gradient"></div>
+                            <div class="cultural-color" style="background: #e1306c;" title="Instagram Pink"></div>
+                            <div class="cultural-color" style="background: #fd5949;" title="Instagram Orange"></div>
+                        </div>
+                        <p><strong>Psychology:</strong> Creativity & Energy<br>
+                        <strong>Result:</strong> 67% younger demographic appeal<br>
+                        <strong>Use Case:</strong> Creative, lifestyle, social content</p>
+                    </div>
+                </div>
+                
+                <div style="background: #f0fdfa; padding: 2rem; border-radius: 12px; margin: 2rem 0; text-align: center;">
+                    <h4 style="color: #234e52; margin-bottom: 1rem;">💡 Key Takeaway for Your Brand</h4>
+                    <p style="color: #2d3748; font-size: 1.1em; line-height: 1.6;">
+                        Choose colors that match your brand's emotional goal: Blue for trust, Red for excitement, Green for growth, 
+                        Orange for approachability, Black/White for premium, and gradients for creativity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Display -->
+        <div class="results-display">
+            <h3>📊 Color Psychology Impact Statistics</h3>
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="result-number">85%</div>
+                    <div>Purchase decisions based on color</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-number">8%</div>
+                    <div>Of men are color-blind</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-number">60%</div>
+                    <div>Accessibility complaints about contrast</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-number">21%</div>
+                    <div>Better conversion with green CTAs</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-number">42%</div>
+                    <div>Higher trust with blue (Facebook effect)</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-number">23%</div>
+                    <div>More engagement with red (Netflix effect)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG filters for color blindness simulation -->
+    <svg style="position: absolute; width: 0; height: 0;">
+        <defs>
+            <filter id="protanopia">
+                <feColorMatrix values="0.567, 0.433, 0,     0, 0
+                                     0.558, 0.442, 0,     0, 0
+                                     0,     0.242, 0.758, 0, 0
+                                     0,     0,     0,     1, 0"/>
+            </filter>
+            <filter id="deuteranopia">
+                <feColorMatrix values="0.625, 0.375, 0,   0, 0
+                                     0.7,   0.3,   0,   0, 0
+                                     0,     0.3,   0.7, 0, 0
+                                     0,     0,     0,   1, 0"/>
+            </filter>
+            <filter id="tritanopia">
+                <feColorMatrix values="0.95, 0.05,  0,     0, 0
+                                     0,    0.433, 0.567, 0, 0
+                                     0,    0.475, 0.525, 0, 0
+                                     0,    0,     0,     1, 0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <script>
+        let ctaClicks = {};
+        let colorData = {
+            red: {
+                description: "Red creates urgency and excitement. It's perfect for clearance sales, urgent CTAs, and appetite stimulation. However, it can also signal danger or error.",
+                stats: [
+                    { label: "Increases appetite", value: "40%" },
+                    { label: "Creates urgency", value: "85%" },
+                    { label: "Higher heart rate", value: "13%" },
+                    { label: "Conversion for sales", value: "+34%" }
+                ]
+            },
+            blue: {
+                description: "Blue builds trust and conveys security. It's the most universally liked color and works well for technology, finance, and healthcare brands.",
+                stats: [
+                    { label: "Most trusted color", value: "#1" },
+                    { label: "Reduces stress", value: "23%" },
+                    { label: "Link click rate", value: "2x" },
+                    { label: "Preferred by", value: "57%" }
+                ]
+            },
+            green: {
+                description: "Green represents growth, nature, and money. It's calming and associated with positive actions like 'go', 'safe', and 'healthy'.",
+                stats: [
+                    { label: "CTA conversion boost", value: "21%" },
+                    { label: "Calming effect", value: "35%" },
+                    { label: "Associated with money", value: "78%" },
+                    { label: "Environmental trust", value: "+45%" }
+                ]
+            },
+            orange: {
+                description: "Orange conveys enthusiasm and budget-friendliness. It's energetic but less aggressive than red, perfect for call-to-actions and highlighting deals.",
+                stats: [
+                    { label: "Perceived as affordable", value: "67%" },
+                    { label: "Increases energy", value: "29%" },
+                    { label: "Subscribe button clicks", value: "+32%" },
+                    { label: "Impulse purchases", value: "+28%" }
+                ]
+            },
+            purple: {
+                description: "Purple suggests luxury, creativity, and premium quality. It's often used by beauty, luxury goods, and creative industries.",
+                stats: [
+                    { label: "Perceived as luxury", value: "73%" },
+                    { label: "Stimulates creativity", value: "41%" },
+                    { label: "Premium pricing acceptance", value: "+52%" },
+                    { label: "Beauty industry preference", value: "89%" }
+                ]
+            },
+            yellow: {
+                description: "Yellow grabs attention and conveys optimism. It's great for highlighting but can be overwhelming if overused. Use sparingly for maximum impact.",
+                stats: [
+                    { label: "Attention grabbing", value: "#1" },
+                    { label: "Increases optimism", value: "48%" },
+                    { label: "Note-taking retention", value: "+35%" },
+                    { label: "Warning effectiveness", value: "91%" }
+                ]
+            },
+            pink: {
+                description: "Pink is associated with femininity, gentleness, and playfulness. It's calming and works well for beauty, fashion, and lifestyle brands.",
+                stats: [
+                    { label: "Calming effect", value: "31%" },
+                    { label: "Female target appeal", value: "76%" },
+                    { label: "Playful brand perception", value: "64%" },
+                    { label: "Beauty conversion", value: "+29%" }
+                ]
+            },
+            teal: {
+                description: "Teal combines the calming properties of blue with the refreshing qualities of green. It's sophisticated and works well for tech and wellness brands.",
+                stats: [
+                    { label: "Perceived as balanced", value: "82%" },
+                    { label: "Tech industry usage", value: "34%" },
+                    { label: "Wellness association", value: "58%" },
+                    { label: "Sophisticated appeal", value: "71%" }
+                ]
+            }
+        };
+        
+        // CTA Button Experiment
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const option = this.closest('.cta-option');
+                const action = option.dataset.action;
+                const color = this.className.split(' ').find(c => c.startsWith('cta-')).replace('cta-', '');
+                
+                ctaClicks[action] = color;
+                option.classList.add('selected');
+                
+                // Check if all actions have been clicked
+                if (Object.keys(ctaClicks).length >= 4) {
+                    showCTAResults();
+                }
+            });
+        });
+        
+        function showCTAResults() {
+            const results = document.getElementById('cta-results');
+            const analysis = document.getElementById('cta-analysis');
+            
+            let profile = '';
+            let score = 0;
+            
+            // Analyze color choices
+            if (ctaClicks.subscribe === 'green' || ctaClicks.subscribe === 'blue') score += 25;
+            if (ctaClicks.delete === 'red') score += 25;
+            if (ctaClicks.buy === 'orange' || ctaClicks.buy === 'purple') score += 25;
+            if (ctaClicks.safe === 'green' || ctaClicks.safe === 'blue') score += 25;
+            
+            if (score >= 75) {
+                profile = 'Color Psychology Expert! You have excellent intuition about color meanings and their psychological impact on users.';
+            } else if (score >= 50) {
+                profile = 'Good Color Intuition! You understand most color associations, with room to learn about cultural and psychological nuances.';
+            } else {
+                profile = 'Learning Opportunity! Color psychology can significantly impact user behavior - keep experimenting to improve conversions.';
+            }
+            
+            analysis.innerHTML = `
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-number">${score}%</div>
+                        <div>Psychology Match Score</div>
+                    </div>
+                    <div class="result-item" style="grid-column: span 2;">
+                        <p>${profile}</p>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem;">Your choices: Subscribe (${ctaClicks.subscribe}), Delete (${ctaClicks.delete}), Buy (${ctaClicks.buy}), Secure (${ctaClicks.safe})</p>
+            `;
+            
+            results.style.display = 'block';
+        }
+        
+        // Color Emotions Explorer
+        document.querySelectorAll('.color-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const color = this.dataset.color;
+                const data = colorData[color];
+                
+                if (data) {
+                    const details = document.getElementById('color-details');
+                    const nameDisplay = document.getElementById('color-name-display');
+                    const description = document.getElementById('color-description');
+                    const stats = document.getElementById('color-stats');
+                    
+                    nameDisplay.textContent = color.charAt(0).toUpperCase() + color.slice(1) + ' Color Psychology';
+                    description.textContent = data.description;
+                    
+                    stats.innerHTML = data.stats.map(stat => `
+                        <div class="result-item">
+                            <div class="result-number">${stat.value}</div>
+                            <div>${stat.label}</div>
+                        </div>
+                    `).join('');
+                    
+                    details.style.display = 'block';
+                }
+            });
+        });
+        
+        // Contrast Checker
+        const textColorPicker = document.getElementById('textColor');
+        const bgColorPicker = document.getElementById('bgColor');
+        const preview = document.getElementById('contrastPreview');
+        const ratioDisplay = document.getElementById('ratioDisplay');
+        const ratioStatus = document.getElementById('ratioStatus');
+        
+        function updateContrastCheck() {
+            const textColor = textColorPicker.value;
+            const bgColor = bgColorPicker.value;
+            
+            preview.style.color = textColor;
+            preview.style.backgroundColor = bgColor;
+            
+            const ratio = calculateContrastRatio(textColor, bgColor);
+            ratioDisplay.textContent = ratio.toFixed(1) + ':1';
+            
+            // Update WCAG compliance
+            updateWCAGStatus(ratio);
+            
+            if (ratio >= 7) {
+                ratioDisplay.className = 'ratio-display ratio-pass';
+                ratioStatus.textContent = 'Excellent (AAA)';
+            } else if (ratio >= 4.5) {
+                ratioDisplay.className = 'ratio-display ratio-pass';
+                ratioStatus.textContent = 'Good (AA)';
+            } else if (ratio >= 3) {
+                ratioDisplay.className = 'ratio-display ratio-fail';
+                ratioStatus.textContent = 'Poor (Large text only)';
+            } else {
+                ratioDisplay.className = 'ratio-display ratio-fail';
+                ratioStatus.textContent = 'Fail (Not accessible)';
+            }
+        }
+        
+        function updateWCAGStatus(ratio) {
+            const normalAA = document.getElementById('normalAA');
+            const normalAAA = document.getElementById('normalAAA');
+            const largeAA = document.getElementById('largeAA');
+            const normalAAStatus = document.getElementById('normalAAStatus');
+            const normalAAAStatus = document.getElementById('normalAAAStatus');
+            const largeAAStatus = document.getElementById('largeAAStatus');
+            
+            // Normal AA (4.5:1)
+            if (ratio >= 4.5) {
+                normalAA.className = 'wcag-level wcag-pass';
+                normalAAStatus.textContent = 'Pass';
+            } else {
+                normalAA.className = 'wcag-level wcag-fail';
+                normalAAStatus.textContent = 'Fail';
+            }
+            
+            // Normal AAA (7:1)
+            if (ratio >= 7) {
+                normalAAA.className = 'wcag-level wcag-pass';
+                normalAAAStatus.textContent = 'Pass';
+            } else {
+                normalAAA.className = 'wcag-level wcag-fail';
+                normalAAAStatus.textContent = 'Fail';
+            }
+            
+            // Large AA (3:1)
+            if (ratio >= 3) {
+                largeAA.className = 'wcag-level wcag-pass';
+                largeAAStatus.textContent = 'Pass';
+            } else {
+                largeAA.className = 'wcag-level wcag-fail';
+                largeAAStatus.textContent = 'Fail';
+            }
+        }
+        
+        function calculateContrastRatio(color1, color2) {
+            const l1 = getLuminance(color1);
+            const l2 = getLuminance(color2);
+            const brightest = Math.max(l1, l2);
+            const darkest = Math.min(l1, l2);
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+        
+        function getLuminance(hex) {
+            const rgb = hexToRgb(hex);
+            const rsRGB = rgb.r / 255;
+            const gsRGB = rgb.g / 255;
+            const bsRGB = rgb.b / 255;
+            
+            const r = rsRGB <= 0.03928 ? rsRGB / 12.92 : Math.pow((rsRGB + 0.055) / 1.055, 2.4);
+            const g = gsRGB <= 0.03928 ? gsRGB / 12.92 : Math.pow((gsRGB + 0.055) / 1.055, 2.4);
+            const b = bsRGB <= 0.03928 ? bsRGB / 12.92 : Math.pow((bsRGB + 0.055) / 1.055, 2.4);
+            
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+        
+        textColorPicker.addEventListener('input', updateContrastCheck);
+        bgColorPicker.addEventListener('input', updateContrastCheck);
+        
+        // Color Blindness Simulator
+        document.querySelectorAll('.vision-filter').forEach(filter => {
+            filter.addEventListener('click', function() {
+                document.querySelectorAll('.vision-filter').forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filterType = this.dataset.filter;
+                const preview = document.getElementById('colorBlindPreview');
+                
+                preview.className = 'filter-preview';
+                if (filterType !== 'normal') {
+                    preview.classList.add(filterType);
+                }
+            });
+        });
+        
+        // Initialize
+        updateContrastCheck();
+    </script>
+</body>
+</html>
